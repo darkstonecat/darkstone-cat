@@ -143,7 +143,8 @@ Many `ludoya-only` entries in production mean BGG is failing or names diverge; a
 
 ## When it breaks
 
-1. **Run `npm run ludoya:check`.** It names the failing step: key, locations, events feed, plays, user search or images. A `401` means the key was revoked or expired: issue a new one in the Ludoya web app and update Vercel and the GitHub secret.
+1. **Run `npm run ludoya:check`.** It names the failing step: key, locations, events feed, plays, user search or images. A `401` means the key was revoked or expired: issue a new one in the Ludoya web app and update Vercel and the GitHub secret (see "Rotating the key" below).
+   - **Only the weekly check fails with `401` while `cache-refresh.yml` stays green**: the GitHub secret holds an old key and production is fine. Vercel does not show a *Sensitive* value, so rotate the key instead of copying it (happened from 2026-11-16 to 2026-12-11).
 2. **Shape changed.** Read the `LudoyaShapeError` in the logs (it names the field path), adjust `normalize.ts`, refresh the fixtures, update this document.
 3. **Endpoint changed.** Fetch `GET /public/v1/openapi.json` and compare with `ludoyaEndpoints` in `config.ts`.
 4. **Rate limited.** Look for `rate_limited` in the logs. The client waits for a `Retry-After` up to 5 s, otherwise it surfaces the error; caches keep pages served.
@@ -159,6 +160,17 @@ Many `ludoya-only` entries in production mean BGG is failing or names diverge; a
    ```
 
    `search-users-found.json` holds the placeholder user the mock treats as existing (`member-a`).
+
+### Rotating the key
+
+Keep the old key alive until the last step, or `/events` loses its events.
+
+1. Create a new key in the Ludoya web app (organisation settings).
+2. Vercel → Settings → Environment Variables → `LUDOYA_API_KEY` (Production) → Edit, then Deployments → latest Production → Redeploy. The new value applies only after the redeploy.
+3. GitHub → Settings → Secrets and variables → Actions → `LUDOYA_API_KEY` → Update (no trailing spaces or newline).
+4. Actions → **Ludoya API check** → Run workflow: it must end with "All Ludoya checks passed".
+5. Actions → **Cache refresh** → Run workflow (or wait for the next scheduled run). This is the proof that Vercel uses the new key: the pages keep serving the last good data after a failed refetch, but the refresh marks the tag stale and answers 502 if Ludoya rejects the key.
+6. Revoke the old key in Ludoya.
 
 ## Known behaviour
 
