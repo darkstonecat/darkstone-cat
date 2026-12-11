@@ -5,8 +5,9 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
-import { getOgImageUrl, ORG_ID } from '@/lib/seo';
-import { SESSIONS, getSession, VENUE_POSTAL_ADDRESS } from '@/lib/venue';
+import { getOgImageUrl, ORG_ID, PLACE_ID } from '@/lib/seo';
+import { VENUE_PLACE } from '@/lib/recurring-events-json-ld';
+import { SESSIONS, VENUE_POSTAL_ADDRESS } from '@/lib/venue';
 import '@/styles/globals.css';
 import SmoothScroll from "@/components/SmoothScroll";
 import CookieConsentProvider from "@/components/CookieConsentProvider";
@@ -48,9 +49,6 @@ export async function generateMetadata({
   };
 }
 
-// Computed at module level (outside render) — refreshed on each ISR revalidation
-const EVENT_END_DATE = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
-
 export default async function LocaleLayout({
   children,
   params
@@ -70,7 +68,6 @@ export default async function LocaleLayout({
   ]);
 
   const orgId = ORG_ID;
-  const placeId = "https://www.darkstone.cat/#place";
 
   const address = VENUE_POSTAL_ADDRESS;
 
@@ -98,7 +95,7 @@ export default async function LocaleLayout({
         foundingDate: "2024-09-14",
         email: "hola@darkstone.cat",
         address,
-        location: { "@id": placeId },
+        location: { "@id": PLACE_ID },
         areaServed: {
           "@type": "City",
           name: "Terrassa",
@@ -129,77 +126,7 @@ export default async function LocaleLayout({
           "query-input": "required name=search_term_string",
         },
       },
-      {
-        "@type": "Place",
-        "@id": placeId,
-        name: "Darkstone Catalunya",
-        address,
-        geo: {
-          "@type": "GeoCoordinates",
-          latitude: 41.5637,
-          longitude: 2.0089,
-        },
-      },
-      {
-        "@type": "Event",
-        name: `Darkstone Catalunya — ${t("event_friday_name")}`,
-        description: t("home_description"),
-        startDate: "2024-09-14",
-        endDate: EVENT_END_DATE,
-        eventSchedule: {
-          "@type": "Schedule",
-          repeatFrequency: "P1W",
-          byDay: "https://schema.org/Friday",
-          startTime: getSession("friday").opens,
-          endTime: getSession("friday").closes,
-        },
-        location: { "@id": placeId },
-        organizer: { "@id": orgId },
-        performer: { "@id": orgId },
-        eventStatus: "https://schema.org/EventScheduled",
-        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-        image: "https://www.darkstone.cat/images/darkstone_logo_768px.webp",
-        url: "https://www.darkstone.cat/events",
-        isAccessibleForFree: true,
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: "EUR",
-          availability: "https://schema.org/InStock",
-          validFrom: "2024-09-14",
-          url: "https://www.darkstone.cat/events",
-        },
-      },
-      {
-        "@type": "Event",
-        name: `Darkstone Catalunya — ${t("event_saturday_name")}`,
-        description: t("home_description"),
-        startDate: "2024-09-14",
-        endDate: EVENT_END_DATE,
-        eventSchedule: {
-          "@type": "Schedule",
-          repeatFrequency: "P1W",
-          byDay: "https://schema.org/Saturday",
-          startTime: getSession("saturday").opens,
-          endTime: getSession("saturday").closes,
-        },
-        location: { "@id": placeId },
-        organizer: { "@id": orgId },
-        performer: { "@id": orgId },
-        eventStatus: "https://schema.org/EventScheduled",
-        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-        image: "https://www.darkstone.cat/images/darkstone_logo_768px.webp",
-        url: "https://www.darkstone.cat/events",
-        isAccessibleForFree: true,
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: "EUR",
-          availability: "https://schema.org/InStock",
-          validFrom: "2024-09-14",
-          url: "https://www.darkstone.cat/events",
-        },
-      },
+      VENUE_PLACE,
     ],
   };
 

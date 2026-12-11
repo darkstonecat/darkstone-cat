@@ -3,6 +3,9 @@ const BASE_URL = "https://www.darkstone.cat";
 /** `@id` of the Organization node emitted in the root layout JSON-LD. */
 export const ORG_ID = `${BASE_URL}/#organization`;
 
+/** `@id` of the venue Place node (`VENUE_PLACE`). */
+export const PLACE_ID = `${BASE_URL}/#place`;
+
 /**
  * Absolute URL for a page in a given locale. The default locale (ca) has no
  * prefix. Trailing slashes are never emitted on prefixed paths (`/es`, not

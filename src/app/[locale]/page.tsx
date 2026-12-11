@@ -1,6 +1,7 @@
 import { type Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { getAlternates, getOgImageUrl } from "@/lib/seo";
+import { getAlternates, getOgImageUrl, serializeJsonLd } from "@/lib/seo";
+import { buildRecurringSessionEvents } from "@/lib/recurring-events-json-ld";
 import NavBar from "@/components/NavBar";
 import ScrollProgress from "@/components/ScrollProgress";
 import Footer from "@/components/Footer";
@@ -53,9 +54,25 @@ export async function generateMetadata({
   };
 }
 
-export default function HomePage() {
+export default async function HomePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "metadata" });
+  const sessionEvents = buildRecurringSessionEvents({
+    names: { friday: t("event_friday_name"), saturday: t("event_saturday_name") },
+    description: t("home_description"),
+    now: new Date(),
+  });
+
   return (
     <main id="main-content" className="relative min-h-screen font-sans selection:bg-stone-300">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(sessionEvents) }}
+        />
         <ScrollProgress />
         <NavBar />
         <Hero />
