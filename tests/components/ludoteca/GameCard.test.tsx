@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event'
 import type { BggGame } from '@/lib/bgg'
 
 vi.mock('next-intl', () => ({
-  useTranslations: vi.fn(() => (key: string) => key),
+  useTranslations: vi.fn(() => (key: string, values?: Record<string, unknown>) =>
+    key === 'cover_alt' ? `cover_alt:${values?.name}` : key),
 }))
 
 vi.mock('next/image', () => ({
@@ -113,5 +114,22 @@ describe('GameCard', () => {
     render(<GameCard game={makeGame()} onClick={onClick} />)
     await user.click(screen.getByRole('button'))
     expect(onClick).toHaveBeenCalledOnce()
+  })
+
+  it('names the cover in the page language on the image that stays', () => {
+    const { container } = render(<GameCard game={makeGame({ originalName: 'Catan Original' })} onClick={vi.fn()} />)
+    const imgs = Array.from(container.querySelectorAll('img'))
+    const thumb = imgs.find((img) => img.getAttribute('src') === 'https://example.com/thumb.jpg')
+    const hiRes = imgs.find((img) => img.getAttribute('src') === 'https://example.com/image.jpg')
+    expect(hiRes).toHaveAttribute('alt', 'cover_alt:Catan Original')
+    // The thumbnail is a temporary duplicate: it must not repeat the same alt
+    expect(thumb).toHaveAttribute('alt', '')
+  })
+
+  it('keeps the alt on the thumbnail when there is no high-res image', () => {
+    const { container } = render(<GameCard game={makeGame({ image: '' })} onClick={vi.fn()} />)
+    const imgs = container.querySelectorAll('img')
+    expect(imgs).toHaveLength(1)
+    expect(imgs[0]).toHaveAttribute('alt', 'cover_alt:Catan')
   })
 })

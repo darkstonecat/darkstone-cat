@@ -45,7 +45,7 @@ export default function GameListRow({ game, onClick }: GameListRowProps) {
         {game.thumbnail ? (
           <Image
             src={game.thumbnail}
-            alt={`${game.originalName ?? game.name} — board game cover`}
+            alt={t("cover_alt", { name: game.originalName ?? game.name })}
             fill
             className="object-cover transition-transform duration-300 group-hover:scale-115"
             sizes="80px"

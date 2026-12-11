@@ -117,7 +117,7 @@ export default function GameDetailModal({
           <div className="relative aspect-16/10 w-full overflow-hidden bg-stone-100">
             <Image
               src={game.image}
-              alt={`${game.originalName ?? game.name} — board game cover`}
+              alt={t("cover_alt", { name: game.originalName ?? game.name })}
               fill
               className="object-contain mt-4 "
               sizes="(max-width: 672px) 100vw, 672px"

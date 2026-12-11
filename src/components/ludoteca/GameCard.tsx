@@ -31,9 +31,10 @@ function WeightBar({ weight }: { weight: number }) {
 const IMAGE_SIZES = "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw";
 
 function ProgressiveGameImage({ game, priority = false }: { game: BggGame; priority?: boolean }) {
+  const t = useTranslations("ludoteca");
   const [hiLoaded, setHiLoaded] = useState(false);
   const [hiVisible, setHiVisible] = useState(false);
-  const alt = `${game.originalName ?? game.name} — board game cover`;
+  const alt = t("cover_alt", { name: game.originalName ?? game.name });
   const hasHiRes = !!game.image;
 
   // Priority cards: render hi-res directly (no progressive loading) for LCP discovery
@@ -58,7 +59,8 @@ function ProgressiveGameImage({ game, priority = false }: { game: BggGame; prior
       {!hiVisible && (
         <Image
           src={game.thumbnail}
-          alt={alt}
+          // A temporary duplicate of the high-res image: one alt per game is enough
+          alt={hasHiRes ? "" : alt}
           fill
           quality={60}
           className="object-cover transition-transform duration-300 group-hover:scale-110"

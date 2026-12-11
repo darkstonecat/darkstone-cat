@@ -41,6 +41,9 @@ export default function LudotecaHero({
         >
           {t("hero_count", { base: totalGames, total: totalWithExpansions })}
         </motion.p>
+        <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-brand-white/75">
+          {t("hero_intro")}
+        </p>
       </div>
     </section>
   );
