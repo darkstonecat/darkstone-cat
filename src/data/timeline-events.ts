@@ -7,7 +7,11 @@ export interface TimelineEvent {
   nameKey: string;
   descriptionKey: string;
   type: TimelineEventType;
+  /** Outside page about the event, opened in a new tab (e.g. the Egara Juga site). */
+  href?: string;
 }
+
+const EGARA_JUGA_URL = "https://www.egarajuga.cat/";
 
 export const TIMELINE_EVENTS: TimelineEvent[] = [
   {
@@ -25,6 +29,7 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_2",
     descriptionKey: "timeline_desc_2",
     type: "major",
+    href: EGARA_JUGA_URL,
   },
   {
     id: 3,
@@ -73,6 +78,7 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_8",
     descriptionKey: "timeline_desc_8",
     type: "major",
+    href: EGARA_JUGA_URL,
   },
   {
     id: 9,
@@ -89,5 +95,54 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_10",
     descriptionKey: "timeline_desc_10",
     type: "major",
+  },
+  {
+    id: 12,
+    date: "2026-04-24",
+    dateKey: "timeline_date_12",
+    nameKey: "timeline_name_12",
+    descriptionKey: "timeline_desc_12",
+    type: "major",
+  },
+  {
+    id: 13,
+    date: "2026-05-09",
+    dateKey: "timeline_date_13",
+    nameKey: "timeline_name_13",
+    descriptionKey: "timeline_desc_13",
+    type: "major",
+  },
+  {
+    id: 14,
+    date: "2026-09-12",
+    dateKey: "timeline_date_14",
+    nameKey: "timeline_name_14",
+    descriptionKey: "timeline_desc_14",
+    type: "major",
+  },
+  {
+    id: 15,
+    date: "2026-10-31",
+    dateKey: "timeline_date_15",
+    nameKey: "timeline_name_15",
+    descriptionKey: "timeline_desc_15",
+    type: "secondary",
+  },
+  {
+    id: 11,
+    date: "2026-11-28",
+    dateKey: "timeline_date_11",
+    nameKey: "timeline_name_11",
+    descriptionKey: "timeline_desc_11",
+    type: "major",
+    href: EGARA_JUGA_URL,
+  },
+  {
+    id: 16,
+    date: "2026-12-19",
+    dateKey: "timeline_date_16",
+    nameKey: "timeline_name_16",
+    descriptionKey: "timeline_desc_16",
+    type: "secondary",
   },
 ];

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
+import { ArrowOutwardIcon } from "@/components/events/icons";
 import { TIMELINE_EVENTS } from "@/data/timeline-events";
 import { cn } from "@/lib/utils";
 
@@ -61,6 +62,19 @@ export default function AboutTimeline() {
             {TIMELINE_EVENTS.map((event, i) => {
               const isMajor = event.type === "major";
               const isEven = i % 2 === 0;
+              const name = event.href ? (
+                <a
+                  href={event.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-stone-white-hover/30 underline-offset-4 transition-colors hover:text-brand-orange-light hover:decoration-brand-orange-light"
+                >
+                  {t(event.nameKey)}&nbsp;<ArrowOutwardIcon />
+                  <span className="sr-only"> {t("timeline_new_tab")}</span>
+                </a>
+              ) : (
+                t(event.nameKey)
+              );
 
               return (
                 <motion.div
@@ -98,9 +112,7 @@ export default function AboutTimeline() {
                         <span className="block text-xs font-semibold uppercase tracking-[0.15em] text-brand-orange">
                           {t(event.dateKey)}
                         </span>
-                        <h3 className="mt-1 text-lg font-bold">
-                          {t(event.nameKey)}
-                        </h3>
+                        <h3 className="mt-1 text-lg font-bold">{name}</h3>
                         <p className="mt-1 text-sm leading-relaxed text-stone-white-hover/60">
                           {t(event.descriptionKey)}
                         </p>
@@ -112,7 +124,7 @@ export default function AboutTimeline() {
                         </span>
                         {" · "}
                         <span className="font-medium text-stone-white-hover/60">
-                          {t(event.nameKey)}
+                          {name}
                         </span>
                       </p>
                     )}
