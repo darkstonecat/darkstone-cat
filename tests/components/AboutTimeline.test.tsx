@@ -45,7 +45,7 @@ describe('AboutTimeline', () => {
 
   it.each([
     ['2026-04-24', 'major', 'Darkstonades 2026'],
-    ['2026-05-09', 'major', 'Jocs de Taula Modernistes'],
+    ['2026-05-09', 'secondary', 'Jocs de Taula Modernistes'],
     ['2026-09-12', 'major', 'Segon aniversari'],
     ['2026-10-31', 'secondary', 'Especial Castaween'],
     ['2026-11-28', 'major', 'Egara Juga 2026'],

@@ -110,7 +110,7 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     dateKey: "timeline_date_13",
     nameKey: "timeline_name_13",
     descriptionKey: "timeline_desc_13",
-    type: "major",
+    type: "secondary",
   },
   {
     id: 14,
