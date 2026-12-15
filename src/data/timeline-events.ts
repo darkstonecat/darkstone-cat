@@ -64,14 +64,6 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     type: "secondary",
   },
   {
-    id: 7,
-    date: "2025-10-25",
-    dateKey: "timeline_date_7",
-    nameKey: "timeline_name_7",
-    descriptionKey: "timeline_desc_7",
-    type: "secondary",
-  },
-  {
     id: 8,
     date: "2025-11-29",
     dateKey: "timeline_date_8",
