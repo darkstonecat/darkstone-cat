@@ -278,13 +278,13 @@ export default function NavBar() {
     transition: "background-color 0.4s, color 0.4s",
   };
   const desktopVisitorEntry = authLoading ? (
-    <span className="rounded-xl px-4 py-2 text-sm font-medium" style={desktopLoginStyle}>
+    <span className="whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium" style={desktopLoginStyle}>
       {t("login")}
     </span>
   ) : (
     <Link
       href="/login"
-      className="rounded-xl px-4 py-2 text-sm font-medium transition-colors"
+      className="whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition-colors"
       style={desktopLoginStyle}
     >
       {t("login")}
@@ -341,12 +341,12 @@ export default function NavBar() {
           </Link>
 
           {/* Desktop nav links */}
-          <div className="hidden items-center gap-1 md:flex">
+          <div className="hidden items-center gap-1 lg:flex">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="relative px-3 py-2 text-sm font-medium"
+                className="relative whitespace-nowrap px-3 py-2 text-sm font-medium"
                 aria-current={isActive(link.href) ? "page" : undefined}
               >
                 <span
@@ -378,7 +378,8 @@ export default function NavBar() {
                 <>
                   <button
                     onClick={() => setDropdownOpen((o) => !o)}
-                    className="rounded-xl px-4 py-2 text-sm font-medium transition-colors"
+                    title={user.user_metadata?.first_name ?? t("profile")}
+                    className="block max-w-36 truncate rounded-xl px-4 py-2 text-sm font-medium transition-colors"
                     style={{
                       backgroundColor: theme.text,
                       color: theme.bg,
@@ -424,7 +425,7 @@ export default function NavBar() {
           <button
             ref={hamburgerRef}
             onClick={() => mobileOpen ? closeMobileMenu() : setMobileOpen(true)}
-            className="relative z-60 flex h-10 w-10 items-center justify-center md:hidden"
+            className="relative z-60 flex h-10 w-10 items-center justify-center lg:hidden"
             aria-label={t("menu_button")}
           >
             <div className="flex w-6 flex-col items-end gap-1.5">
