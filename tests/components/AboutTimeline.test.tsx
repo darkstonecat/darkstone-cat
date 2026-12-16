@@ -1,7 +1,8 @@
-import { describe, it, expect, vi } from 'vitest'
-import { existsSync } from 'node:fs'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within, fireEvent, waitFor } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import type { ReactNode } from 'react'
 import ca from '@/messages/ca.json'
 import es from '@/messages/es.json'
@@ -11,6 +12,10 @@ vi.mock('next-intl', () => ({
   useTranslations: () => (key: string, values?: Record<string, string>) =>
     values?.name ? `${key}(${values.name})` : key,
 }))
+const lenis = { scrollTo: vi.fn() }
+let reducedMotion = false
+vi.mock('@/components/SmoothScroll', () => ({ useLenis: () => lenis }))
+vi.mock('@/hooks/usePrefersReducedMotion', () => ({ usePrefersReducedMotion: () => reducedMotion }))
 vi.mock('next/image', () => ({
   default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
 }))
@@ -41,6 +46,16 @@ import AboutTimeline from '@/components/about/AboutTimeline'
 import { TIMELINE_EVENTS } from '@/data/timeline-events'
 
 const EGARA_URL = 'https://www.egarajuga.cat/'
+
+/** Width and height of a WebP file, read from its header (VP8X, VP8 or VP8L chunk). */
+function webpSize(file: string): { width: number; height: number } {
+  const b = readFileSync(file)
+  const chunk = b.toString('ascii', 12, 16)
+  if (chunk === 'VP8X') return { width: 1 + b.readUIntLE(24, 3), height: 1 + b.readUIntLE(27, 3) }
+  if (chunk === 'VP8 ') return { width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff }
+  const bits = b.readUInt32LE(21)
+  return { width: 1 + (bits & 0x3fff), height: 1 + ((bits >> 14) & 0x3fff) }
+}
 const caPage = ca.about_page as Record<string, string>
 
 describe('AboutTimeline data', () => {
@@ -73,6 +88,12 @@ describe('AboutTimeline data', () => {
     for (const event of TIMELINE_EVENTS) {
       expect(event.image).toMatch(/^\/images\/timeline\/[a-z0-9-]+\.webp$/)
       expect(existsSync(join(process.cwd(), 'public', event.image)), event.image).toBe(true)
+    }
+  })
+
+  it('stores the real size of every poster', () => {
+    for (const event of TIMELINE_EVENTS) {
+      expect(event.imageSize, event.image).toEqual(webpSize(join(process.cwd(), 'public', event.image)))
     }
   })
 
@@ -134,5 +155,102 @@ describe('AboutTimeline', () => {
     render(<AboutTimeline />)
     const heading = screen.getByRole('heading', { name: 'timeline_name_10' })
     expect(within(heading).queryByRole('link')).toBeNull()
+  })
+})
+
+describe('AboutTimeline focus on scroll', () => {
+  beforeEach(() => {
+    lenis.scrollTo.mockClear()
+    reducedMotion = false
+  })
+
+  const cardOf = (nameKey: string) => screen.getByRole('heading', { name: nameKey }).closest('article')!
+
+  it('renders every card whole on the server, before any measure', () => {
+    const html = renderToString(<AboutTimeline />)
+    expect(html).not.toMatch(/style="[^"]*opacity/)
+    expect(html).not.toContain('blur(')
+  })
+
+  it('keeps one card in focus and fades the others once the scroll is measured', async () => {
+    render(<AboutTimeline />)
+    const first = cardOf(TIMELINE_EVENTS[0].nameKey)
+    const second = cardOf(TIMELINE_EVENTS[1].nameKey)
+    await waitFor(() => expect(second.style.opacity).not.toBe(''))
+    expect(first.style.opacity).toBe('1')
+    expect(Number(second.style.opacity)).toBeLessThan(1)
+    expect(second.style.transform).toMatch(/^scale\(/)
+  })
+
+  /** Puts the dot of one entry at the viewport centre (every other element measures 0), then scrolls. */
+  function centreEntry(index: number) {
+    const card = cardOf(TIMELINE_EVENTS[index].nameKey)
+    const dot = card.parentElement!.querySelector('button')!
+    const middle = window.innerHeight / 2
+    dot.getBoundingClientRect = () => ({ top: middle - 9, bottom: middle + 9, left: 0, right: 18, width: 18, height: 18, x: 0, y: middle - 9, toJSON: () => ({}) })
+    fireEvent.scroll(window)
+    return { card, dot }
+  }
+
+  it('marks a focused major entry in orange', async () => {
+    render(<AboutTimeline />)
+    const index = TIMELINE_EVENTS.findIndex((e) => e.type === 'major')
+    const { card, dot } = centreEntry(index)
+    await waitFor(() => expect(card.style.opacity).toBe('1'))
+    expect(card.className).toContain('ring-brand-orange-light/55')
+    expect(dot.querySelector('span')!.className).toContain('bg-brand-orange-light')
+  })
+
+  it('marks a focused secondary entry in the grey of the link buttons', async () => {
+    render(<AboutTimeline />)
+    const index = TIMELINE_EVENTS.findIndex((e) => e.type === 'secondary')
+    const { card, dot } = centreEntry(index)
+    await waitFor(() => expect(card.style.opacity).toBe('1'))
+    expect(card.className).toContain('ring-stone-white-hover/20')
+    expect(card.className).not.toContain('orange')
+    expect(dot.querySelector('span')!.className).toContain('bg-stone-white-hover/80')
+    expect(dot.querySelector('span')!.className).not.toContain('orange')
+  })
+
+  it('only fades, without scale or blur, when the user prefers reduced motion', async () => {
+    reducedMotion = true
+    render(<AboutTimeline />)
+    const second = cardOf(TIMELINE_EVENTS[1].nameKey)
+    await waitFor(() => expect(second.style.opacity).not.toBe(''))
+    expect(second.style.transform).toBe('')
+    expect(second.style.filter).toBe('')
+  })
+
+  it('scrolls a card to the centre when its title or poster is clicked', () => {
+    render(<AboutTimeline />)
+    const event = TIMELINE_EVENTS[4]
+    fireEvent.click(within(screen.getByRole('heading', { name: event.nameKey })).getByRole('button'))
+    expect(lenis.scrollTo).toHaveBeenCalledTimes(1)
+    expect(typeof lenis.scrollTo.mock.calls[0][0]).toBe('number')
+    fireEvent.click(screen.getByAltText(`timeline_poster_alt(${event.nameKey})`))
+    expect(lenis.scrollTo).toHaveBeenCalledTimes(2)
+  })
+
+  it('scrolls a card to the centre when any part of it is clicked', () => {
+    render(<AboutTimeline />)
+    const event = TIMELINE_EVENTS[6]
+    fireEvent.click(screen.getByText(event.descriptionKey))
+    expect(lenis.scrollTo).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByText(event.dateKey))
+    expect(lenis.scrollTo).toHaveBeenCalledTimes(2)
+  })
+
+  it('leaves the scroll alone when a link of the card is clicked', () => {
+    render(<AboutTimeline />)
+    const event = TIMELINE_EVENTS[6]
+    const link = screen.getAllByRole('link').find((a) => a.getAttribute('href') === event.links.instagram)!
+    fireEvent.click(link)
+    expect(lenis.scrollTo).not.toHaveBeenCalled()
+  })
+
+  it('makes the poster part of the card, not a control of its own', () => {
+    render(<AboutTimeline />)
+    const poster = screen.getByAltText(`timeline_poster_alt(${TIMELINE_EVENTS[0].nameKey})`)
+    expect(poster.closest('button')).toBeNull()
   })
 })

@@ -1,49 +1,125 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import { ArrowOutwardIcon } from "@/components/events/icons";
-import { TIMELINE_EVENTS } from "@/data/timeline-events";
+import { useLenis } from "@/components/SmoothScroll";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { TIMELINE_EVENTS, type TimelineEvent } from "@/data/timeline-events";
+import {
+  TIMELINE_FOCUS_ZONE,
+  computeFocus,
+  focusVisual,
+  layoutTimeline,
+  type FocusInput,
+  type FocusVisual,
+  type TimelineSide,
+} from "@/lib/about/timeline";
 import { cn } from "@/lib/utils";
 
-function daysBetween(a: string, b: string): number {
-  return Math.round(
-    (new Date(b).getTime() - new Date(a).getTime()) / 86_400_000
+const layout = layoutTimeline(TIMELINE_EVENTS);
+/** The first event of each year: on phones its year heads it in the flow. */
+const firstOfYear = new Map(
+  layout.years.map((year) => [TIMELINE_EVENTS.findIndex((e) => e.date.startsWith(String(year.year))), year.year])
+);
+
+function sameVisuals(a: FocusVisual[] | null, b: FocusVisual[]): boolean {
+  return (
+    a !== null &&
+    a.length === b.length &&
+    a.every(
+      (v, i) =>
+        v.focus === b[i].focus &&
+        v.opacity === b[i].opacity &&
+        v.scale === b[i].scale &&
+        v.blur === b[i].blur &&
+        v.zIndex === b[i].zIndex
+    )
   );
 }
 
-const PX_PER_DAY = 0.6;
-const MIN_GAP = 24;
+/**
+ * Which cards are in focus for the current scroll position (`computeFocus`), measured from the
+ * DOM on scroll and resize, once per frame. Null until the first measure, so the server HTML
+ * and the first client render show every card whole.
+ */
+function useTimelineFocus(
+  sectionRef: React.RefObject<HTMLElement | null>,
+  cardRefs: React.RefObject<(HTMLElement | null)[]>,
+  dotRefs: React.RefObject<(HTMLElement | null)[]>,
+  reducedMotion: boolean
+): FocusVisual[] | null {
+  const [visuals, setVisuals] = useState<FocusVisual[] | null>(null);
 
-function getGaps() {
-  return TIMELINE_EVENTS.map((event, i) => {
-    if (i === 0) return 0;
-    const days = daysBetween(TIMELINE_EVENTS[i - 1].date, event.date);
-    return Math.max(Math.round(days * PX_PER_DAY), MIN_GAP);
-  });
+  useEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const section = sectionRef.current;
+      const viewport = window.innerHeight;
+      if (!section) return;
+      const box = section.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > viewport) return;
+      const inputs: FocusInput[] = [];
+      for (let i = 0; i < TIMELINE_EVENTS.length; i++) {
+        const card = cardRefs.current[i];
+        const dot = dotRefs.current[i];
+        if (!card || !dot) return;
+        const c = card.getBoundingClientRect();
+        const d = dot.getBoundingClientRect();
+        const side: TimelineSide = c.left + c.width / 2 < d.left + d.width / 2 ? "left" : "right";
+        inputs.push({ anchor: d.top + d.height / 2, top: c.top, bottom: c.bottom, side });
+      }
+      const states = computeFocus(inputs, viewport / 2, {
+        zone: TIMELINE_FOCUS_ZONE,
+        range: Math.max(viewport / 2 - TIMELINE_FOCUS_ZONE, 1),
+      });
+      const next = states.map((state) => focusVisual(state, reducedMotion));
+      setVisuals((previous) => (sameVisuals(previous, next) ? previous : next));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [sectionRef, cardRefs, dotRefs, reducedMotion]);
+
+  return visuals;
 }
 
-const gaps = getGaps();
+/** True when the focus came from the keyboard (a mouse click also focuses the link or button it hits). */
+function isKeyboardFocus(target: EventTarget): boolean {
+  try {
+    return target instanceof Element && target.matches(":focus-visible");
+  } catch {
+    return true;
+  }
+}
 
-/** The event poster in a fixed 4:5 frame: posters of any shape fit whole, and the space is reserved (no layout shift). */
-function Poster({ src, alt, size }: { src: string; alt: string; size: "large" | "small" }) {
+/** The event poster at its own shape, no frame: scaled down to fit a maximum box. */
+function Poster({ event, alt }: { event: TimelineEvent; alt: string }) {
+  const isMajor = event.type === "major";
   return (
-    <div
+    <Image
+      src={event.image}
+      alt={alt}
+      width={event.imageSize.width}
+      height={event.imageSize.height}
+      sizes={isMajor ? "(min-width: 640px) 140px, 96px" : "(min-width: 640px) 92px, 72px"}
+      quality={60}
       className={cn(
-        "relative aspect-[4/5] shrink-0 overflow-hidden rounded-lg bg-stone-white-hover/5 ring-1 ring-stone-white-hover/10",
-        size === "large" ? "w-24 sm:w-32" : "w-14"
+        "block h-auto w-auto rounded-md shadow-[0_10px_24px_-8px_rgba(0,0,0,0.6)]",
+        isMajor ? "max-h-[120px] max-w-[96px] sm:max-h-[168px] sm:max-w-[140px]" : "max-h-[90px] max-w-[72px] sm:max-h-[104px] sm:max-w-[92px]"
       )}
-    >
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        sizes={size === "large" ? "(min-width: 640px) 128px, 96px" : "56px"}
-        quality={60}
-        className="object-contain"
-      />
-    </div>
+    />
   );
 }
 
@@ -68,10 +144,29 @@ function OutsideLink({ href, label, eventName, newTab }: { href: string; label: 
 
 export default function AboutTimeline() {
   const t = useTranslations("about_page");
+  const lenis = useLenis();
+  const reducedMotion = usePrefersReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  const dotRefs = useRef<(HTMLElement | null)[]>([]);
+  const visuals = useTimelineFocus(sectionRef, cardRefs, dotRefs, reducedMotion);
+
+  /** Scrolls the page so the event's dot sits at the centre of the viewport, where it takes the focus. */
+  const centerOn = useCallback(
+    (index: number) => {
+      const dot = dotRefs.current[index];
+      if (!dot) return;
+      const box = dot.getBoundingClientRect();
+      const target = window.scrollY + box.top + box.height / 2 - window.innerHeight / 2;
+      if (lenis) lenis.scrollTo(target);
+      else window.scrollTo({ top: target, behavior: reducedMotion ? "auto" : "smooth" });
+    },
+    [lenis, reducedMotion]
+  );
 
   return (
-    <section className="bg-stone-custom py-20 text-stone-white-hover">
-      <div className="mx-auto max-w-4xl px-6">
+    <section ref={sectionRef} className="overflow-x-clip bg-stone-custom py-20 text-stone-white-hover">
+      <div className="mx-auto max-w-6xl px-6">
         {/* Header */}
         <div className="mb-16 text-center">
           <motion.span
@@ -94,85 +189,163 @@ export default function AboutTimeline() {
           </motion.h2>
         </div>
 
-        {/* Timeline */}
-        <div className="relative">
-          {/* Vertical line */}
-          <div className="absolute left-4 top-0 h-full w-px bg-stone-white-hover/15 md:left-1/2 md:-translate-x-px" />
+        {/*
+          Track. Phones: line on the left, cards stacked in the flow, each year heading its first card.
+          From lg: line in the centre on a constant scale (2 px per day), cards on both sides at their date.
+        */}
+        <div className="relative lg:h-[var(--track-h)]" style={{ "--track-h": `${layout.height}px` } as CSSProperties}>
+          <div aria-hidden="true" className="absolute top-0 bottom-0 left-4 w-px bg-stone-white-hover/15 lg:left-1/2 lg:w-0.5 lg:-translate-x-1/2" />
 
-          <div className="flex flex-col">
-            {TIMELINE_EVENTS.map((event, i) => {
-              const isMajor = event.type === "major";
-              const isEven = i % 2 === 0;
-              const name = t(event.nameKey);
-              const links = (
-                <div className={cn("flex flex-wrap gap-2", isMajor ? "mt-3" : "mt-2", isEven && "md:justify-end")}>
-                  <OutsideLink href={event.links.instagram} label="Instagram" eventName={name} newTab={t("timeline_new_tab")} />
-                  {event.links.web && (
-                    <OutsideLink href={event.links.web} label={t("timeline_web")} eventName={name} newTab={t("timeline_new_tab")} />
-                  )}
-                </div>
-              );
+          {/* Year bands and month ticks (lg) */}
+          {layout.years.map((year) => (
+            <div
+              key={year.year}
+              aria-hidden="true"
+              className="absolute inset-x-0 hidden border-t border-dashed border-stone-white-hover/10 lg:block"
+              style={{ top: year.y }}
+            >
+              <span className="absolute top-2 left-0 text-7xl leading-none font-black tracking-tighter text-stone-white-hover/[0.07]">
+                {year.year}
+              </span>
+              <span className="absolute top-0 left-1/2 z-[2] -translate-x-1/2 -translate-y-1/2 rounded-full bg-stone-white-hover px-2.5 py-1 text-[13px] font-black text-stone-custom">
+                {year.year}
+              </span>
+            </div>
+          ))}
+          {layout.months.map((month) => (
+            <span
+              key={month.y}
+              aria-hidden="true"
+              className="absolute left-1/2 hidden h-px w-2.5 -translate-x-1/2 bg-stone-white-hover/25 lg:block"
+              style={{ top: month.y }}
+            />
+          ))}
 
-              return (
-                <motion.div
-                  key={event.id}
-                  className={cn(
-                    "relative flex items-start gap-6",
-                    "pl-12 md:pl-0",
-                    isEven ? "md:flex-row" : "md:flex-row-reverse"
-                  )}
-                  style={{ marginTop: i === 0 ? 0 : gaps[i] }}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.4, delay: 0.05 }}
-                >
-                  {/* Marker */}
-                  <div
+          {TIMELINE_EVENTS.map((event, i) => {
+            const { y, side } = layout.items[i];
+            const isMajor = event.type === "major";
+            const isLeft = side === "left";
+            const name = t(event.nameKey);
+            const visual = visuals?.[i];
+            const year = firstOfYear.get(i);
+            const cardStyle: CSSProperties | undefined = visual && {
+              opacity: visual.opacity,
+              transform: visual.scale === 1 ? undefined : `scale(${visual.scale})`,
+              filter: visual.blur ? `blur(${visual.blur}px)` : undefined,
+              zIndex: visual.zIndex,
+            };
+
+            return (
+              <div
+                key={event.id}
+                className="relative pb-6 pl-12 lg:absolute lg:inset-x-0 lg:top-[var(--y)] lg:h-0 lg:p-0"
+                style={{ "--y": `${y}px` } as CSSProperties}
+              >
+                {year !== undefined && (
+                  <p aria-hidden="true" className="relative mb-4 -ml-12 flex items-center lg:hidden">
+                    <span className="ml-4 -translate-x-1/2 rounded-full bg-stone-white-hover px-2.5 py-1 text-[13px] font-black text-stone-custom">
+                      {year}
+                    </span>
+                  </p>
+                )}
+
+                <div className="relative lg:static">
+                  {/* Dot on the line: centres its card when clicked (the title button does the same for keyboards) */}
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    onClick={() => centerOn(i)}
+                    className="absolute top-6 -left-8 z-[3] grid size-7 -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center lg:top-0 lg:left-1/2"
+                    ref={(el) => {
+                      dotRefs.current[i] = el;
+                    }}
+                  >
+                    <span
+                      className={cn(
+                        "block rounded-full shadow-[0_0_0_4px_var(--color-stone-custom)] transition-all duration-200",
+                        visual?.focus
+                          ? isMajor
+                            ? "size-[18px] bg-brand-orange-light ring-[9px] ring-brand-orange-light/30"
+                            : "size-[18px] bg-stone-white-hover/80 ring-[9px] ring-stone-white-hover/20"
+                          : isMajor
+                            ? "size-3.5 bg-brand-orange"
+                            : "size-2 bg-stone-white-hover/55"
+                      )}
+                    />
+                  </button>
+
+                  {/* Connector from the line to the card (lg) */}
+                  <span
+                    aria-hidden="true"
                     className={cn(
-                      "absolute left-4 -translate-x-1/2 rounded-full md:left-1/2",
-                      isMajor
-                        ? "h-4 w-4 bg-brand-orange shadow-[0_0_8px_rgba(192,86,0,0.4)]"
-                        : "mt-0.5 h-2 w-2 bg-stone-white-hover/30"
+                      "absolute top-0 hidden h-px w-[30px] lg:block",
+                      isLeft ? "right-[calc(50%+6px)]" : "left-[calc(50%+6px)]",
+                      visual?.focus ? (isMajor ? "bg-brand-orange-light" : "bg-stone-white-hover/80") : "bg-stone-white-hover/25"
                     )}
+                    style={{ opacity: visual ? Math.max(visual.opacity, 0.3) : undefined }}
                   />
 
-                  {/* Card: poster on the outer side, text towards the line */}
-                  <div
+                  <article
+                    ref={(el) => {
+                      cardRefs.current[i] = el;
+                    }}
+                    // Mouse: a click anywhere but on a link centres the card. Keyboard: the title button
+                    // does, and so does moving the keyboard focus into the card.
+                    onClick={(e) => {
+                      if (!(e.target as Element).closest("a")) centerOn(i);
+                    }}
+                    onFocus={(e) => {
+                      if (isKeyboardFocus(e.target)) centerOn(i);
+                    }}
                     className={cn(
-                      "flex w-full items-start gap-4 md:w-[calc(50%-2rem)] md:justify-end",
-                      isEven ? "md:text-right" : "md:flex-row-reverse md:text-left"
+                      "relative cursor-pointer rounded-2xl p-3 ring-1 backdrop-blur-sm sm:p-4",
+                      "shadow-[0_24px_48px_-24px_rgba(0,0,0,0.7)]",
+                      !reducedMotion && "transition-[opacity,transform,filter] duration-200 ease-out",
+                      // In focus: orange for a major entry, the grey of the link buttons for a secondary one.
+                      visual?.focus
+                        ? isMajor
+                          ? "bg-[#292524] ring-brand-orange-light/55"
+                          : "bg-[#292524] ring-stone-white-hover/20"
+                        : "bg-[#292524]/70 ring-stone-white-hover/10",
+                      "origin-[0_24px] lg:absolute lg:-top-6",
+                      isMajor ? "lg:w-[min(470px,calc(50%-36px))]" : "lg:w-[min(420px,calc(50%-36px))]",
+                      isLeft ? "lg:right-[calc(50%+36px)] lg:origin-[100%_24px]" : "lg:left-[calc(50%+36px)]"
                     )}
+                    style={cardStyle}
                   >
-                    <Poster src={event.image} alt={t("timeline_poster_alt", { name })} size={isMajor ? "large" : "small"} />
-                    <div className={cn("min-w-0 flex-1 md:max-w-max md:flex-initial", isEven ? "md:text-right" : "md:text-left")}>
-                      {isMajor ? (
-                        <>
-                          <span className="block text-xs font-semibold uppercase tracking-[0.15em] text-brand-orange">
-                            {t(event.dateKey)}
-                          </span>
-                          <h3 className="mt-1 text-lg font-bold">{name}</h3>
-                          <p className="mt-1 text-sm leading-relaxed text-stone-white-hover/60">
-                            {t(event.descriptionKey)}
-                          </p>
-                        </>
-                      ) : (
-                        <p className="text-xs leading-snug text-stone-white-hover/45">
-                          <span className="uppercase tracking-widest">{t(event.dateKey)}</span>
-                          {" · "}
-                          <span className="font-medium text-stone-white-hover/60">{name}</span>
+                    <div className={cn("flex items-start gap-4 sm:gap-5", !isLeft && "lg:flex-row-reverse")}>
+                      <div className="shrink-0">
+                        <Poster event={event} alt={t("timeline_poster_alt", { name })} />
+                      </div>
+                      <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5", isLeft && "lg:text-right")}>
+                        <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-brand-orange-light">
+                          {t(event.dateKey)}
+                        </span>
+                        <h3 className={cn("leading-tight font-extrabold", isMajor ? "text-lg sm:text-xl" : "text-base")}>
+                          <button
+                            type="button"
+                            className={cn("cursor-pointer text-left transition-colors hover:text-brand-orange-light", isLeft && "lg:text-right")}
+                          >
+                            {name}
+                          </button>
+                        </h3>
+                        <p className={cn("leading-relaxed text-stone-white-hover/70", isMajor ? "text-sm" : "text-[13px]")}>
+                          {t(event.descriptionKey)}
                         </p>
-                      )}
-                      {links}
+                        <div className={cn("mt-1 flex flex-wrap gap-1.5", isLeft && "lg:justify-end")}>
+                          <OutsideLink href={event.links.instagram} label="Instagram" eventName={name} newTab={t("timeline_new_tab")} />
+                          {event.links.web && (
+                            <OutsideLink href={event.links.web} label={t("timeline_web")} eventName={name} newTab={t("timeline_new_tab")} />
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-
-                  {/* Spacer for the other side (desktop) */}
-                  <div className="hidden w-[calc(50%-2rem)] md:block" />
-                </motion.div>
-              );
-            })}
-          </div>
+                  </article>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
