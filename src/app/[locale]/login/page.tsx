@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { type Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { getAlternates, getBreadcrumbJsonLd, getWebPageJsonLd, serializeJsonLd } from "@/lib/seo";
@@ -37,6 +38,8 @@ export default async function LoginPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  // Dynamic on purpose: LoginForm renders notices from the query string (useSearchParams), which a static page could only show after hydration.
+  await connection();
   const tNav = await getTranslations({ locale, namespace: "nav" });
   const t = await getTranslations({ locale, namespace: "metadata" });
   const breadcrumbJsonLd = getBreadcrumbJsonLd(locale, [

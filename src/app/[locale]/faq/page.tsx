@@ -1,5 +1,5 @@
 import { type Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getAlternates, getOgImageUrl, getBreadcrumbJsonLd, getWebPageJsonLd, serializeJsonLd } from "@/lib/seo";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
@@ -7,7 +7,8 @@ import ScrollToTop from "@/components/ScrollToTop";
 import FaqContent from "@/components/faq/FaqContent";
 import { SESSION_TIME_VALUES } from "@/lib/venue";
 
-export const revalidate = false;
+// Prerendered: regenerate daily so build-time values (the footer year) never outlive a day.
+export const revalidate = 86400;
 
 const FAQ_KEYS = [
   "what_is",
@@ -57,6 +58,8 @@ export default async function FaqPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  // Static rendering: hands the locale to next-intl without reading request headers.
+  setRequestLocale(locale);
   const [tNav, tMeta, tFaq] = await Promise.all([
     getTranslations({ locale, namespace: "nav" }),
     getTranslations({ locale, namespace: "metadata" }),

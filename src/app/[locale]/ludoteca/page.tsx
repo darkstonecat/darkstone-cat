@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { type Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { getAlternates, getOgImageUrl, getBreadcrumbJsonLd, getWebPageJsonLd, serializeJsonLd } from "@/lib/seo";
@@ -45,6 +46,8 @@ export default async function LudotecaPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  // Dynamic for now: LudotecaClient reads useSearchParams, and a static page would render the game grid only after hydration (the BGG fetch keeps its own cache).
+  await connection();
   const [collection, tNav, t] = await Promise.all([
     fetchBggCollection(),
     getTranslations({ locale, namespace: "nav" }),

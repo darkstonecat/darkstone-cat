@@ -1,5 +1,5 @@
 import { type Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getAlternates, getOgImageUrl, serializeJsonLd } from "@/lib/seo";
 import { buildRecurringSessionEvents } from "@/lib/recurring-events-json-ld";
 import NavBar from "@/components/NavBar";
@@ -60,6 +60,8 @@ export default async function HomePage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  // Static rendering: hands the locale to next-intl without reading request headers.
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "metadata" });
   const sessionEvents = buildRecurringSessionEvents({
     names: { friday: t("event_friday_name"), saturday: t("event_saturday_name") },
