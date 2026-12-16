@@ -77,16 +77,16 @@ export default function FaqContent() {
         <div className="container mx-auto max-w-3xl px-6">
           <motion.h1
             className="text-4xl sm:text-5xl md:text-6xl font-bold text-brand-beige text-center"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 30 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.5, ease: "easeOut" }}
           >
             {t("title")}
           </motion.h1>
           <motion.p
             className="mt-4 text-center text-brand-beige/60 text-lg"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 20 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.5, ease: "easeOut", delay: 0.15 }}
           >
             {t("subtitle")}

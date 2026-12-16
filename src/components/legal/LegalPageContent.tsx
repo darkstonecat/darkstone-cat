@@ -52,8 +52,8 @@ export default function LegalPageContent({ namespace, titleKey, introKey, sectio
           {introKey && (
             <motion.p
               className="mx-auto mt-6 max-w-2xl text-lg text-brand-white/60"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ y: 20 }}
+              animate={{ y: 0 }}
               transition={{ duration: 0.6, delay: 0.15, ease: "easeOut" }}
             >
               {t(introKey)}

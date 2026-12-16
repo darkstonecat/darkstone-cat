@@ -19,8 +19,8 @@ export default function ContactHero() {
         </motion.h1>
         <motion.p
           className="mx-auto mt-4 max-w-lg text-lg text-brand-white/50"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 20 }}
+          animate={{ y: 0 }}
           transition={{ duration: 0.5, delay: 0.15 }}
         >
           {t("subtitle")}
