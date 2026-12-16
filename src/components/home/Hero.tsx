@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import * as m from "motion/react-client";
 import { useRef } from "react";
@@ -8,6 +7,7 @@ import { useScroll, useTransform } from "motion/react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { Link } from "@/i18n/routing";
+import { HERO_LOGO } from "@/lib/hero-logo";
 
 
 
@@ -45,16 +45,21 @@ export default function Hero() {
           className="relative aspect-square h-[35vh] md:h-[45vh] max-w-5xl"
         >
           <div className="w-full h-full relative animate-hero-logo-spring">
-            <Image
-              src="/images/darkstone_logo_768px.webp"
-              alt="Darkstone Catalunya Logo"
-              fill
-              priority
-              fetchPriority="high"
-              quality={60}
-              className="object-contain drop-shadow-2xl"
-              sizes="(max-width: 768px) 35vh, 45vh"
-            />
+            {/* Static pre-encoded variants instead of next/image: see src/lib/hero-logo.ts. */}
+            <picture>
+              <source type="image/avif" srcSet={HERO_LOGO.avifSrcSet} sizes={HERO_LOGO.sizes} />
+              <img
+                src={HERO_LOGO.fallbackSrc}
+                srcSet={HERO_LOGO.webpSrcSet}
+                sizes={HERO_LOGO.sizes}
+                width={HERO_LOGO.intrinsicSize}
+                height={HERO_LOGO.intrinsicSize}
+                alt="Darkstone Catalunya Logo"
+                fetchPriority="high"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-contain drop-shadow-2xl"
+              />
+            </picture>
           </div>
         </m.div>
 

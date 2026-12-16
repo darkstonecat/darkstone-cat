@@ -320,6 +320,7 @@ HSTS, CSP (`'unsafe-eval'` in `script-src` only outside production, verified on 
 ### Image Optimization
 
 - **All `<Image>` components must include `quality={60}`** — intentional for LCP performance. SVGs are excluded (Next.js doesn't optimize them).
+- **Exception: the home hero logo** is a plain `<picture>` (AVIF + WebP) over static files in `public/images/hero-logo/`, listed in `src/lib/hero-logo.ts`. Its alpha is semi-transparent by design and the optimizer's WebP kept it almost lossless (137-192 KB); the pre-encoded files are 46-57 KB at 640 px and cost no Vercel image transformations. Regenerate with `node scripts/generate-hero-logo.mjs` when `darkstone_logo_768px.webp` changes. AVIF is not enabled globally (`images.formats`) to stay within the Hobby transformation quota.
 - WebP format in `/public/images/photos/`
 - Progressive loading in GameCard: low-res thumbnail → high-res fade-in
 - `sizes` prop on all `<Image>` for responsive breakpoints
