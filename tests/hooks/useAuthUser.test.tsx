@@ -26,6 +26,11 @@ vi.mock('@/lib/supabase/client', () => ({
 }))
 
 import { useAuthUser } from '@/hooks/useAuthUser'
+import { createClient } from '@/lib/supabase/client'
+
+const setSessionCookie = (session: unknown) => {
+  document.cookie = `sb-127-auth-token=${encodeURIComponent(JSON.stringify(session))}`
+}
 
 function clearCookies() {
   document.cookie.split(';').forEach((c) => {
@@ -50,6 +55,14 @@ describe('useAuthUser', () => {
     await waitFor(() => expect(result.current.loading).toBe(false))
     expect(result.current.user).toBeNull()
     expect(result.current.role).toBeNull()
+  })
+
+  it('does not load the Supabase client for a visitor without an auth cookie', async () => {
+    document.cookie = 'darkstone_cookie_consent=accepted'
+    const { result } = renderHook(() => useAuthUser())
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    await new Promise((r) => setTimeout(r, 20))
+    expect(createClient).not.toHaveBeenCalled()
   })
 
   it('reads user from plain JSON session cookie', async () => {
@@ -129,11 +142,14 @@ describe('useAuthUser', () => {
     const { result } = renderHook(() => useAuthUser())
     await waitFor(() => expect(result.current.loading).toBe(false))
     expect(result.current.user).toBeNull()
+    // The cookie exists, so the client still loads and resolves the session itself.
+    await waitFor(() => expect(createClient).toHaveBeenCalled())
   })
 
   it('updates state on SIGNED_IN auth event', async () => {
+    setSessionCookie({ user: { id: 'u4', email: 'old@t.com' } })
     const { result } = renderHook(() => useAuthUser())
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.user?.id).toBe('u4'))
 
     // Simulate sign-in
     await waitFor(() => {
@@ -162,8 +178,18 @@ describe('useAuthUser', () => {
   })
 
   it('unsubscribes on unmount', async () => {
+    setSessionCookie({ user: { id: 'u7', email: 'a@b.com' } })
     const { unmount } = renderHook(() => useAuthUser())
+    await waitFor(() => expect(authChangeCallback).not.toBeNull())
     unmount()
     expect(mockUnsubscribe).toHaveBeenCalled()
+  })
+
+  it('never subscribes when unmounted before the client loads', async () => {
+    setSessionCookie({ user: { id: 'u8', email: 'a@b.com' } })
+    const { unmount } = renderHook(() => useAuthUser())
+    unmount()
+    await new Promise((r) => setTimeout(r, 20))
+    expect(authChangeCallback).toBeNull()
   })
 })
