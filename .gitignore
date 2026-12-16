@@ -68,3 +68,6 @@ audits/
 
 # CodeGraph local index
 /.codegraph/
+
+# Local task documents (task-tracker)
+/tasks/
