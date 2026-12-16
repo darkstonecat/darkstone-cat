@@ -8,6 +8,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import AdminHeader from "@/components/admin/AdminHeader";
 import AdminSidebar from "@/components/admin/nav/AdminSidebar";
 import { isSuperadmin } from "@/lib/auth/roles";
+import ScopedMessages from "@/i18n/ScopedMessages";
 
 // Every admin view is private: pages add their own title/description on top of this.
 export const metadata: Metadata = {
@@ -34,17 +35,19 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const memberName = [member?.first_name, member?.last_name].filter(Boolean).join(" ");
 
   return (
-    <main id="main-content" className="relative flex min-h-screen flex-col font-sans selection:bg-stone-300">
-      <NavBar />
-      <AdminHeader memberName={memberName} role={actor.role} />
-      <section className="flex-1 bg-brand-beige pb-20">
-        <div className="lg:mx-auto lg:flex lg:max-w-[1360px] lg:items-start lg:gap-2 lg:px-6">
-          <AdminSidebar isSuperadmin={isSuperadmin(actor.role)} />
-          <div className="min-w-0 flex-1">{children}</div>
-        </div>
-      </section>
-      <Footer />
-      <ScrollToTop />
-    </main>
+    <ScopedMessages route="/admin">
+      <main id="main-content" className="relative flex min-h-screen flex-col font-sans selection:bg-stone-300">
+        <NavBar />
+        <AdminHeader memberName={memberName} role={actor.role} />
+        <section className="flex-1 bg-brand-beige pb-20">
+          <div className="lg:mx-auto lg:flex lg:max-w-[1360px] lg:items-start lg:gap-2 lg:px-6">
+            <AdminSidebar isSuperadmin={isSuperadmin(actor.role)} />
+            <div className="min-w-0 flex-1">{children}</div>
+          </div>
+        </section>
+        <Footer />
+        <ScrollToTop />
+      </main>
+    </ScopedMessages>
   );
 }

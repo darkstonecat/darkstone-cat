@@ -95,6 +95,7 @@ Next.js App Router with `next-intl` v4 for internationalization:
 - i18n routing config: `src/i18n/routing.ts`, request config: `src/i18n/request.ts`
 - Middleware: `src/proxy.ts` (next-intl middleware export)
 - **Always use** `Link`, `usePathname`, `useRouter` from `@/i18n/routing` — not from `next/link` or `next/navigation` directly
+- **Client messages are scoped** (`src/i18n/client-messages.ts`): the locale layout sends the client every namespace except `ROUTE_NAMESPACES` (`admin`, `event_images`, `profile`, the three legal texts) and `SERVER_ONLY_NAMESPACES` (`metadata`, `verify`); `ScopedMessages` (a nested `NextIntlClientProvider`, messages merged by hand because they are atomic) adds them on `/admin`, `/profile` (also `admin`, for `AdminDialog`) and the legal pages. A new namespace used by a Client Component on one route goes in `ROUTE_SCOPES`; `tests/lib/client-messages.test.ts` walks the import graph of every route and fails on a namespace the route does not send. Server Components read messages on the server and need nothing here
 
 ### Pages
 
@@ -156,7 +157,7 @@ Auth callback routes: `src/app/auth/confirm/route.ts` (email confirmation), `src
 ### Provider Stack (layout.tsx)
 
 ```
-html[lang] → body → JSON-LD script → NextIntlClientProvider → SmoothScroll → CookieConsentProvider → DocumentProvider({children}) + CookieBanner + GoogleAnalytics + Vercel Analytics + SpeedInsights
+html[lang] → body → JSON-LD script → NextIntlClientProvider (scoped messages) → SmoothScroll → CookieConsentProvider → DocumentProvider({children}) + CookieBanner + GoogleAnalytics + Vercel Analytics + SpeedInsights
 ```
 
 ### Theme System

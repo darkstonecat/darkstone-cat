@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
+import { clientMessages } from '@/i18n/client-messages';
 import { getOgImageUrl, ORG_ID, PLACE_ID } from '@/lib/seo';
 import { VENUE_PLACE } from '@/lib/recurring-events-json-ld';
 import { SESSIONS, VENUE_POSTAL_ADDRESS } from '@/lib/venue';
@@ -148,7 +149,7 @@ export default async function LocaleLayout({
             This site requires JavaScript for interactive features like navigation, filters and forms.
           </div>
         </noscript>
-        <NextIntlClientProvider messages={messages}>
+        <NextIntlClientProvider messages={clientMessages(messages)}>
           <SmoothScroll>
             <CookieConsentProvider>
               <SkipLink />

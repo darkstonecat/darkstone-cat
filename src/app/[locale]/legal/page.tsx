@@ -5,6 +5,7 @@ import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import LegalContent from "@/components/legal/LegalContent";
+import ScopedMessages from "@/i18n/ScopedMessages";
 
 export const revalidate = false;
 
@@ -54,7 +55,9 @@ export default async function LegalPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd([breadcrumbJsonLd, webPageJsonLd]) }}
       />
       <NavBar />
-      <LegalContent />
+      <ScopedMessages route="/legal">
+        <LegalContent />
+      </ScopedMessages>
       <Footer />
       <ScrollToTop />
     </main>

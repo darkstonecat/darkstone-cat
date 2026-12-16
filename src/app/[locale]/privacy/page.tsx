@@ -5,6 +5,7 @@ import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import PrivacyContent from "@/components/legal/PrivacyContent";
+import ScopedMessages from "@/i18n/ScopedMessages";
 
 export const revalidate = false;
 
@@ -54,7 +55,9 @@ export default async function PrivacyPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd([breadcrumbJsonLd, webPageJsonLd]) }}
       />
       <NavBar />
-      <PrivacyContent />
+      <ScopedMessages route="/privacy">
+        <PrivacyContent />
+      </ScopedMessages>
       <Footer />
       <ScrollToTop />
     </main>

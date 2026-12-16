@@ -5,6 +5,7 @@ import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import CookiesContent from "@/components/legal/CookiesContent";
+import ScopedMessages from "@/i18n/ScopedMessages";
 
 export const revalidate = false;
 
@@ -54,7 +55,9 @@ export default async function CookiesPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd([breadcrumbJsonLd, webPageJsonLd]) }}
       />
       <NavBar />
-      <CookiesContent />
+      <ScopedMessages route="/cookies">
+        <CookiesContent />
+      </ScopedMessages>
       <Footer />
       <ScrollToTop />
     </main>
