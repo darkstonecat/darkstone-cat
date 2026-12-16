@@ -7,8 +7,10 @@ export interface TimelineEvent {
   nameKey: string;
   descriptionKey: string;
   type: TimelineEventType;
-  /** Outside page about the event, opened in a new tab (e.g. the Egara Juga site). */
-  href?: string;
+  /** The event poster (no photos of people), under `public/images/timeline/`. */
+  image: string;
+  /** Opened in a new tab: the Instagram post about the event, plus its own website if it has one. */
+  links: { instagram: string; web?: string };
 }
 
 const EGARA_JUGA_URL = "https://www.egarajuga.cat/";
@@ -21,6 +23,8 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_1",
     descriptionKey: "timeline_desc_1",
     type: "major",
+    image: "/images/timeline/2024-09-14-inauguracio.webp",
+    links: { instagram: "https://www.instagram.com/reel/C_6ATLZNIpe/" },
   },
   {
     id: 2,
@@ -29,7 +33,8 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_2",
     descriptionKey: "timeline_desc_2",
     type: "major",
-    href: EGARA_JUGA_URL,
+    image: "/images/timeline/2024-11-30-egara-juga-2024.webp",
+    links: { instagram: "https://www.instagram.com/p/DDAoLiqNFdj/", web: EGARA_JUGA_URL },
   },
   {
     id: 3,
@@ -38,6 +43,8 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_3",
     descriptionKey: "timeline_desc_3",
     type: "secondary",
+    image: "/images/timeline/2025-04-05-sant-jordi.webp",
+    links: { instagram: "https://www.instagram.com/p/DIImcMINTri/" },
   },
   {
     id: 4,
@@ -46,6 +53,8 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_4",
     descriptionKey: "timeline_desc_4",
     type: "secondary",
+    image: "/images/timeline/2025-05-24-jornada-japonesa.webp",
+    links: { instagram: "https://www.instagram.com/reel/DKKZEELsErE/" },
   },
   {
     id: 5,
@@ -54,6 +63,8 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_5",
     descriptionKey: "timeline_desc_5",
     type: "major",
+    image: "/images/timeline/2025-09-13-primer-aniversari.webp",
+    links: { instagram: "https://www.instagram.com/reel/DOq6VxFitNR/" },
   },
   {
     id: 6,
@@ -62,6 +73,8 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_6",
     descriptionKey: "timeline_desc_6",
     type: "secondary",
+    image: "/images/timeline/2025-10-04-jornada-japonesa.webp",
+    links: { instagram: "https://www.instagram.com/reel/DPwXZ-FijU2/" },
   },
   {
     id: 8,
@@ -70,7 +83,8 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_8",
     descriptionKey: "timeline_desc_8",
     type: "major",
-    href: EGARA_JUGA_URL,
+    image: "/images/timeline/2025-11-29-egara-juga-2025.webp",
+    links: { instagram: "https://www.instagram.com/p/DRsLVoyCIws/", web: EGARA_JUGA_URL },
   },
   {
     id: 9,
@@ -79,6 +93,8 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_9",
     descriptionKey: "timeline_desc_9",
     type: "secondary",
+    image: "/images/timeline/2025-12-20-ugly-sweater-party.webp",
+    links: { instagram: "https://www.instagram.com/p/DSmOtYFCgOa/" },
   },
   {
     id: 10,
@@ -87,6 +103,8 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_10",
     descriptionKey: "timeline_desc_10",
     type: "major",
+    image: "/images/timeline/2026-02-28-cronomaster.webp",
+    links: { instagram: "https://www.instagram.com/p/DVYXkN1DUBX/" },
   },
   {
     id: 12,
@@ -95,6 +113,8 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_12",
     descriptionKey: "timeline_desc_12",
     type: "major",
+    image: "/images/timeline/2026-04-24-darkstonades.webp",
+    links: { instagram: "https://www.instagram.com/reel/DX9vZqFoudZ/" },
   },
   {
     id: 13,
@@ -103,6 +123,8 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_13",
     descriptionKey: "timeline_desc_13",
     type: "secondary",
+    image: "/images/timeline/2026-05-09-jocs-de-taula-modernistes.webp",
+    links: { instagram: "https://www.instagram.com/reel/DYP5iImKZg8/" },
   },
   {
     id: 14,
@@ -111,6 +133,8 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_14",
     descriptionKey: "timeline_desc_14",
     type: "major",
+    image: "/images/timeline/2026-09-12-segon-aniversari.webp",
+    links: { instagram: "https://www.instagram.com/reel/DdR273lqjv-/" },
   },
   {
     id: 15,
@@ -119,6 +143,8 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_15",
     descriptionKey: "timeline_desc_15",
     type: "secondary",
+    image: "/images/timeline/2026-10-31-castaween.webp",
+    links: { instagram: "https://www.instagram.com/reel/DfWjFhMqdNf/" },
   },
   {
     id: 11,
@@ -127,7 +153,8 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_11",
     descriptionKey: "timeline_desc_11",
     type: "major",
-    href: EGARA_JUGA_URL,
+    image: "/images/timeline/2026-11-28-egara-juga-2026.webp",
+    links: { instagram: "https://www.instagram.com/p/DgSZ2OLiJox/", web: EGARA_JUGA_URL },
   },
   {
     id: 16,
@@ -136,5 +163,7 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     nameKey: "timeline_name_16",
     descriptionKey: "timeline_desc_16",
     type: "secondary",
+    image: "/images/timeline/2026-12-19-ugly-sweater-party.webp",
+    links: { instagram: "https://www.instagram.com/p/Dgwe3wLoGx6/" },
   },
 ];

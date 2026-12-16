@@ -209,6 +209,8 @@
     "timeline_name_16": "Ugly Sweater Party",
     "timeline_desc_16": "Segunda edición del evento navideño",
     "timeline_new_tab": "(se abre en una pestaña nueva)",
+    "timeline_poster_alt": "Cartel: {name}",
+    "timeline_web": "Web oficial",
 
     "why_join_title": "¿Por qué hacerse socio?",
     "why_join_text": "Hacerse socio es gratuito y no da acceso exclusivo a nada que no puedas disfrutar ya. Pero cada socio cuenta: el número de miembros es nuestro argumento ante las instituciones para conseguir un local propio. Y cuando lo tengamos, los socios serán los primeros en beneficiarse.",

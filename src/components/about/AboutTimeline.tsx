@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import { ArrowOutwardIcon } from "@/components/events/icons";
@@ -24,6 +25,46 @@ function getGaps() {
 }
 
 const gaps = getGaps();
+
+/** The event poster in a fixed 4:5 frame: posters of any shape fit whole, and the space is reserved (no layout shift). */
+function Poster({ src, alt, size }: { src: string; alt: string; size: "large" | "small" }) {
+  return (
+    <div
+      className={cn(
+        "relative aspect-[4/5] shrink-0 overflow-hidden rounded-lg bg-stone-white-hover/5 ring-1 ring-stone-white-hover/10",
+        size === "large" ? "w-24 sm:w-32" : "w-14"
+      )}
+    >
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={size === "large" ? "(min-width: 640px) 128px, 96px" : "56px"}
+        quality={60}
+        className="object-contain"
+      />
+    </div>
+  );
+}
+
+/** A small outside link (new tab); the hidden text names the event, so each link reads on its own. */
+function OutsideLink({ href, label, eventName, newTab }: { href: string; label: string; eventName: string; newTab: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex min-h-8 items-center gap-1 rounded-full border border-stone-white-hover/20 px-3 text-xs font-semibold text-stone-white-hover/80 transition-colors hover:border-brand-orange-light hover:text-brand-orange-light"
+    >
+      {label}
+      <ArrowOutwardIcon />
+      <span className="sr-only">
+        {" "}
+        · {eventName} {newTab}
+      </span>
+    </a>
+  );
+}
 
 export default function AboutTimeline() {
   const t = useTranslations("about_page");
@@ -62,18 +103,14 @@ export default function AboutTimeline() {
             {TIMELINE_EVENTS.map((event, i) => {
               const isMajor = event.type === "major";
               const isEven = i % 2 === 0;
-              const name = event.href ? (
-                <a
-                  href={event.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline decoration-stone-white-hover/30 underline-offset-4 transition-colors hover:text-brand-orange-light hover:decoration-brand-orange-light"
-                >
-                  {t(event.nameKey)}&nbsp;<ArrowOutwardIcon />
-                  <span className="sr-only"> {t("timeline_new_tab")}</span>
-                </a>
-              ) : (
-                t(event.nameKey)
+              const name = t(event.nameKey);
+              const links = (
+                <div className={cn("flex flex-wrap gap-2", isMajor ? "mt-3" : "mt-2", isEven && "md:justify-end")}>
+                  <OutsideLink href={event.links.instagram} label="Instagram" eventName={name} newTab={t("timeline_new_tab")} />
+                  {event.links.web && (
+                    <OutsideLink href={event.links.web} label={t("timeline_web")} eventName={name} newTab={t("timeline_new_tab")} />
+                  )}
+                </div>
               );
 
               return (
@@ -100,34 +137,34 @@ export default function AboutTimeline() {
                     )}
                   />
 
-                  {/* Card */}
+                  {/* Card: poster on the outer side, text towards the line */}
                   <div
                     className={cn(
-                      "w-full md:w-[calc(50%-2rem)]",
-                      isEven ? "md:text-right" : "md:text-left"
+                      "flex w-full items-start gap-4 md:w-[calc(50%-2rem)] md:justify-end",
+                      isEven ? "md:text-right" : "md:flex-row-reverse md:text-left"
                     )}
                   >
-                    {isMajor ? (
-                      <>
-                        <span className="block text-xs font-semibold uppercase tracking-[0.15em] text-brand-orange">
-                          {t(event.dateKey)}
-                        </span>
-                        <h3 className="mt-1 text-lg font-bold">{name}</h3>
-                        <p className="mt-1 text-sm leading-relaxed text-stone-white-hover/60">
-                          {t(event.descriptionKey)}
+                    <Poster src={event.image} alt={t("timeline_poster_alt", { name })} size={isMajor ? "large" : "small"} />
+                    <div className={cn("min-w-0 flex-1 md:max-w-max md:flex-initial", isEven ? "md:text-right" : "md:text-left")}>
+                      {isMajor ? (
+                        <>
+                          <span className="block text-xs font-semibold uppercase tracking-[0.15em] text-brand-orange">
+                            {t(event.dateKey)}
+                          </span>
+                          <h3 className="mt-1 text-lg font-bold">{name}</h3>
+                          <p className="mt-1 text-sm leading-relaxed text-stone-white-hover/60">
+                            {t(event.descriptionKey)}
+                          </p>
+                        </>
+                      ) : (
+                        <p className="text-xs leading-snug text-stone-white-hover/45">
+                          <span className="uppercase tracking-widest">{t(event.dateKey)}</span>
+                          {" · "}
+                          <span className="font-medium text-stone-white-hover/60">{name}</span>
                         </p>
-                      </>
-                    ) : (
-                      <p className="text-xs leading-snug text-stone-white-hover/45">
-                        <span className="uppercase tracking-widest">
-                          {t(event.dateKey)}
-                        </span>
-                        {" · "}
-                        <span className="font-medium text-stone-white-hover/60">
-                          {name}
-                        </span>
-                      </p>
-                    )}
+                      )}
+                      {links}
+                    </div>
                   </div>
 
                   {/* Spacer for the other side (desktop) */}

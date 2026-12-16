@@ -209,6 +209,8 @@
     "timeline_name_16": "Ugly Sweater Party",
     "timeline_desc_16": "Segona edició de l'esdeveniment nadalenc",
     "timeline_new_tab": "(s’obre en una pestanya nova)",
+    "timeline_poster_alt": "Cartell: {name}",
+    "timeline_web": "Web oficial",
 
     "why_join_title": "Per què fer-te soci?",
     "why_join_text": "Fer-te soci és gratuït i no dona accés exclusiu a res que ja no puguis gaudir. Però cada soci compta: el nombre de membres és el nostre argument davant les institucions per aconseguir un local propi. I quan el tinguem, els socis seran els primers a beneficiar-se'n.",
