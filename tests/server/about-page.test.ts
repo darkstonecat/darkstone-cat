@@ -9,7 +9,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock('server-only', () => ({}))
 vi.mock('@/lib/bgg', () => ({ fetchBggCollectionCount: mocks.fetchBggCollectionCount }))
 vi.mock('@/lib/supabase/member-count', () => ({ fetchActiveMemberCount: mocks.fetchActiveMemberCount }))
-vi.mock('next-intl/server', () => ({ getTranslations: vi.fn().mockResolvedValue((k: string) => k) }))
+const setRequestLocale = vi.hoisted(() => vi.fn())
+vi.mock('next-intl/server', () => ({ getTranslations: vi.fn().mockResolvedValue((k: string) => k), setRequestLocale }))
 vi.mock('@/lib/seo', () => ({
   getAlternates: vi.fn(() => ({ canonical: 'x' })),
   getOgImageUrl: vi.fn(() => 'x'),
@@ -36,6 +37,11 @@ function find(node: ReactNode, match: (el: ReactElement) => boolean): ReactEleme
 }
 
 describe('about page', () => {
+  it('hands its locale to next-intl so it can be prerendered', async () => {
+    await AboutPage({ params: Promise.resolve({ locale: 'es' }) })
+    expect(setRequestLocale).toHaveBeenCalledWith('es')
+  })
+
   it('renders without waiting for the game and member counts', async () => {
     // Both counts never resolve: a page that awaited them would never return.
     const page = await AboutPage({ params: Promise.resolve({ locale: 'ca' }) })

@@ -7,7 +7,8 @@ import ScrollToTop from "@/components/ScrollToTop";
 import AuthHero from "@/components/auth/AuthHero";
 import ResetPasswordForm from "@/components/auth/ResetPasswordForm";
 
-export const revalidate = false;
+// Prerendered: regenerate daily so build-time values (the footer year) never outlive a day.
+export const revalidate = 86400;
 
 export async function generateMetadata({
   params,

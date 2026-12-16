@@ -2,7 +2,7 @@
 import { type Metadata } from "next";
 import { Suspense } from "react";
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages, getTranslations } from 'next-intl/server';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { clientMessages } from '@/i18n/client-messages';
@@ -62,6 +62,9 @@ export default async function LocaleLayout({
   if (!['ca', 'es', 'en'].includes(locale)) {
     notFound();
   }
+
+  // Static rendering: hands the validated locale to next-intl without reading request headers.
+  setRequestLocale(locale);
 
   const [messages, t] = await Promise.all([
     getMessages(),

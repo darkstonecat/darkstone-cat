@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { type Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -50,6 +51,8 @@ export default async function EventsPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  // Dynamic on purpose: the agenda's "today", countdowns and seat counts must not be frozen into a prerendered page (the Ludoya fetch keeps its own 60 s cache).
+  await connection();
   // Started here, awaited only inside the <Suspense> boundaries below: the header,
   // "Com funciona" and the footer never wait for Ludoya (about 5 s on a cold cache).
   const data = loadEventsPageData(locale, agendaNow());

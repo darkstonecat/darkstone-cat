@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { type Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getAlternates, getOgImageUrl, getBreadcrumbJsonLd, getWebPageJsonLd, serializeJsonLd } from "@/lib/seo";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
@@ -54,6 +54,8 @@ export default async function AboutPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  // Static rendering: hands the locale to next-intl without reading request headers.
+  setRequestLocale(locale);
   // The game and member counts are not awaited here: AboutStatsLoader streams them in.
   const [tNav, t] = await Promise.all([
     getTranslations({ locale, namespace: "nav" }),

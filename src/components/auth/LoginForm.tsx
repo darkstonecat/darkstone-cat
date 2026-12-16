@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import { MdCheckCircleOutline, MdMailOutline, MdOutlineMail, MdMarkEmailRead } from "react-icons/md";
 import { Link } from "@/i18n/routing";
 import { motion } from "motion/react";
-import { createClient } from "@/lib/supabase/client";
 import { requestMagicLink } from "@/lib/supabase/magic-link-actions";
 import {
   MAGIC_REDIRECT_COOKIE,
@@ -98,6 +97,8 @@ export default function LoginForm() {
     setErrorMessage("");
     setCredentialsError(false);
 
+    // Imported on use: keeps supabase-js out of this route's JS, which is prefetched from public pages.
+    const { createClient } = await import("@/lib/supabase/client");
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithPassword({
       email: data.email,

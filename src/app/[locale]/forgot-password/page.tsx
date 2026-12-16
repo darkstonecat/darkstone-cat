@@ -1,5 +1,5 @@
 import { type Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getAlternates, getBreadcrumbJsonLd, getWebPageJsonLd, serializeJsonLd } from "@/lib/seo";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
@@ -7,7 +7,8 @@ import ScrollToTop from "@/components/ScrollToTop";
 import AuthHero from "@/components/auth/AuthHero";
 import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
 
-export const revalidate = false;
+// Prerendered: regenerate daily so build-time values (the footer year) never outlive a day.
+export const revalidate = 86400;
 
 export async function generateMetadata({
   params,
@@ -36,6 +37,8 @@ export default async function ForgotPasswordPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  // Static rendering: hands the locale to next-intl without reading request headers.
+  setRequestLocale(locale);
   const tNav = await getTranslations({ locale, namespace: "nav" });
   const t = await getTranslations({ locale, namespace: "metadata" });
   const breadcrumbJsonLd = getBreadcrumbJsonLd(locale, [

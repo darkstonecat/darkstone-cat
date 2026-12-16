@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock('server-only', () => ({}))
 vi.mock('@/lib/events/page-data', () => ({ loadEventsPageData: mocks.loadEventsPageData }))
 vi.mock('next-intl/server', () => ({ getTranslations: vi.fn().mockResolvedValue((k: string) => k) }))
+const connection = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
+vi.mock('next/server', () => ({ connection }))
 vi.mock('@/lib/seo', () => ({
   getAlternates: vi.fn(() => ({ canonical: 'x' })),
   getOgImageUrl: vi.fn(() => 'x'),
@@ -37,6 +39,11 @@ function findAll(node: ReactNode, match: (el: ReactElement) => boolean, out: Rea
 }
 
 describe('events page', () => {
+  it('stays dynamic: waits for a request so "today" is never prerendered', async () => {
+    await EventsPage({ params: Promise.resolve({ locale: 'ca' }) })
+    expect(connection).toHaveBeenCalled()
+  })
+
   it('renders the static parts without waiting for Ludoya and streams the rest', async () => {
     // The data never resolves: a page that awaited it would never return.
     const page = await EventsPage({ params: Promise.resolve({ locale: 'es' }) })

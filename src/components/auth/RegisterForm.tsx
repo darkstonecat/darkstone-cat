@@ -18,7 +18,6 @@ import {
 import { Link } from "@/i18n/routing";
 import DocumentLink from "@/components/documents/DocumentLink";
 import type { DocumentKey } from "@/lib/documents";
-import { createClient } from "@/lib/supabase/client";
 import { discardUnconfirmedSignup, prepareSignup, updateMemberAfterSignup } from "@/lib/supabase/actions";
 import { checkBggUsername, checkLudoyaUsername } from "@/lib/profile/username-checks";
 import { useUsernameCheck, type UsernameCheckState } from "@/hooks/useUsernameCheck";
@@ -295,6 +294,8 @@ export default function RegisterForm({ onSuccess }: Props) {
 
     let userId = "";
     try {
+      // Imported on use: keeps supabase-js out of this route's JS, which is prefetched from public pages.
+      const { createClient } = await import("@/lib/supabase/client");
       const supabase = createClient();
       const { data: signUpData, error } = await supabase.auth.signUp({
         email,
