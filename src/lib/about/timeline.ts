@@ -139,3 +139,20 @@ export function focusVisual({ focus, covered, distance }: FocusState, reducedMot
     zIndex: Math.max(1, 20 - Math.round(distance * 10) - (covered ? 10 : 0)),
   };
 }
+
+type Size = { width: number; height: number };
+
+/** The largest box a poster may fill, per entry type: phones, then from `sm`. */
+export const POSTER_MAX_BOX = {
+  major: { base: { width: 96, height: 120 }, sm: { width: 140, height: 168 } },
+  secondary: { base: { width: 72, height: 90 }, sm: { width: 92, height: 104 } },
+} as const;
+
+/**
+ * The size a poster is shown at: its own shape, fitted in `max`, never enlarged. Set on the
+ * element before the image loads, so the card keeps its height (an `auto` image measures 0).
+ */
+export function posterBox(image: Size, max: Size): Size {
+  const ratio = Math.min(max.width / image.width, max.height / image.height, 1);
+  return { width: Math.round(image.width * ratio), height: Math.round(image.height * ratio) };
+}

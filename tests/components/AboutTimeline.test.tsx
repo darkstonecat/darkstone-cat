@@ -151,6 +151,23 @@ describe('AboutTimeline', () => {
     }
   })
 
+  it('draws the big background years without text nodes (decorative, no contrast check)', () => {
+    const { container } = render(<AboutTimeline />)
+    const decorative = container.querySelectorAll('[data-year]')
+    expect(decorative.length).toBeGreaterThan(0)
+    decorative.forEach((el) => expect(el.textContent).toBe(''))
+  })
+
+  it('reserves the size of every poster before it loads (no layout shift)', () => {
+    render(<AboutTimeline />)
+    for (const event of TIMELINE_EVENTS) {
+      const box = screen.getByAltText(`timeline_poster_alt(${event.nameKey})`).parentElement!
+      for (const name of ['--pw', '--ph', '--pw-sm', '--ph-sm']) {
+        expect(box.style.getPropertyValue(name), `${event.date} ${name}`).toMatch(/^\d+px$/)
+      }
+    }
+  })
+
   it('keeps the event names as headings or text, not links', () => {
     render(<AboutTimeline />)
     const heading = screen.getByRole('heading', { name: 'timeline_name_10' })
@@ -210,6 +227,31 @@ describe('AboutTimeline focus on scroll', () => {
     expect(card.className).not.toContain('orange')
     expect(dot.querySelector('span')!.className).toContain('bg-stone-white-hover/80')
     expect(dot.querySelector('span')!.className).not.toContain('orange')
+  })
+
+  it('does not measure anything while the section is far from the viewport', async () => {
+    let report: ((entries: { isIntersecting: boolean }[]) => void) | undefined
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: typeof report) {
+          report = callback
+        }
+        observe() {}
+        disconnect() {}
+      }
+    )
+    try {
+      render(<AboutTimeline />)
+      const second = cardOf(TIMELINE_EVENTS[1].nameKey)
+      fireEvent.scroll(window)
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
+      expect(second.style.opacity).toBe('')
+      report!([{ isIntersecting: true }])
+      await waitFor(() => expect(second.style.opacity).not.toBe(''))
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('only fades, without scale or blur, when the user prefers reduced motion', async () => {

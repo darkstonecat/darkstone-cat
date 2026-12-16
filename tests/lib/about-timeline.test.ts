@@ -4,6 +4,7 @@ import {
   computeFocus,
   focusVisual,
   layoutTimeline,
+  posterBox,
   type FocusInput,
 } from '@/lib/about/timeline'
 import { TIMELINE_EVENTS } from '@/data/timeline-events'
@@ -138,5 +139,17 @@ describe('focusVisual', () => {
     expect(v.scale).toBe(1)
     expect(v.blur).toBe(0)
     expect(v.opacity).toBeLessThan(1)
+  })
+})
+
+describe('posterBox', () => {
+  it('fits a poster in its box keeping its shape', () => {
+    expect(posterBox({ width: 452, height: 640 }, { width: 140, height: 168 })).toEqual({ width: 119, height: 168 })
+    expect(posterBox({ width: 640, height: 474 }, { width: 140, height: 168 })).toEqual({ width: 140, height: 104 })
+    expect(posterBox({ width: 627, height: 627 }, { width: 92, height: 104 })).toEqual({ width: 92, height: 92 })
+  })
+
+  it('never enlarges a poster smaller than its box', () => {
+    expect(posterBox({ width: 60, height: 80 }, { width: 140, height: 168 })).toEqual({ width: 60, height: 80 })
   })
 })

@@ -10,9 +10,11 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { TIMELINE_EVENTS, type TimelineEvent } from "@/data/timeline-events";
 import {
   TIMELINE_FOCUS_ZONE,
+  POSTER_MAX_BOX,
   computeFocus,
   focusVisual,
   layoutTimeline,
+  posterBox,
   type FocusInput,
   type FocusVisual,
   type TimelineSide,
@@ -57,11 +59,7 @@ function useTimelineFocus(
     let frame = 0;
     const measure = () => {
       frame = 0;
-      const section = sectionRef.current;
       const viewport = window.innerHeight;
-      if (!section) return;
-      const box = section.getBoundingClientRect();
-      if (box.bottom < 0 || box.top > viewport) return;
       const inputs: FocusInput[] = [];
       for (let i = 0; i < TIMELINE_EVENTS.length; i++) {
         const card = cardRefs.current[i];
@@ -82,13 +80,34 @@ function useTimelineFocus(
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(measure);
     };
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
+    // Listen and measure only while the section is near the viewport: no layout reads on load
+    // (they forced a reflow during hydration) nor on scrolls far away from the timeline.
+    let listening = false;
+    const start = () => {
+      if (listening) return;
+      listening = true;
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+      schedule();
+    };
+    const stop = () => {
+      if (!listening) return;
+      listening = false;
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    const section = sectionRef.current;
+    let observer: IntersectionObserver | undefined;
+    if (typeof IntersectionObserver === "undefined" || !section) start();
+    else {
+      observer = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()), { rootMargin: "50% 0px" });
+      observer.observe(section);
+    }
+    return () => {
+      observer?.disconnect();
+      stop();
     };
   }, [sectionRef, cardRefs, dotRefs, reducedMotion]);
 
@@ -104,22 +123,37 @@ function isKeyboardFocus(target: EventTarget): boolean {
   }
 }
 
-/** The event poster at its own shape, no frame: scaled down to fit a maximum box. */
+/**
+ * The event poster at its own shape, no frame: fitted in a maximum box (`posterBox`). Its exact
+ * size is reserved through CSS variables on the wrapper, so nothing moves when it loads.
+ */
 function Poster({ event, alt }: { event: TimelineEvent; alt: string }) {
   const isMajor = event.type === "major";
+  const max = POSTER_MAX_BOX[event.type];
+  const base = posterBox(event.imageSize, max.base);
+  const sm = posterBox(event.imageSize, max.sm);
   return (
-    <Image
-      src={event.image}
-      alt={alt}
-      width={event.imageSize.width}
-      height={event.imageSize.height}
-      sizes={isMajor ? "(min-width: 640px) 140px, 96px" : "(min-width: 640px) 92px, 72px"}
-      quality={60}
-      className={cn(
-        "block h-auto w-auto rounded-md shadow-[0_10px_24px_-8px_rgba(0,0,0,0.6)]",
-        isMajor ? "max-h-[120px] max-w-[96px] sm:max-h-[168px] sm:max-w-[140px]" : "max-h-[90px] max-w-[72px] sm:max-h-[104px] sm:max-w-[92px]"
-      )}
-    />
+    <div
+      className="shrink-0"
+      style={
+        {
+          "--pw-sm": `${base.width}px`,
+          "--ph-sm": `${base.height}px`,
+          "--pw": `${sm.width}px`,
+          "--ph": `${sm.height}px`,
+        } as CSSProperties
+      }
+    >
+      <Image
+        src={event.image}
+        alt={alt}
+        width={event.imageSize.width}
+        height={event.imageSize.height}
+        sizes={isMajor ? "(min-width: 640px) 140px, 96px" : "(min-width: 640px) 92px, 72px"}
+        quality={60}
+        className="block h-[var(--ph-sm)] w-[var(--pw-sm)] rounded-md shadow-[0_10px_24px_-8px_rgba(0,0,0,0.6)] sm:h-[var(--ph)] sm:w-[var(--pw)]"
+      />
+    </div>
   );
 }
 
@@ -204,9 +238,11 @@ export default function AboutTimeline() {
               className="absolute inset-x-0 hidden border-t border-dashed border-stone-white-hover/10 lg:block"
               style={{ top: year.y }}
             >
-              <span className="absolute top-2 left-0 text-7xl leading-none font-black tracking-tighter text-stone-white-hover/[0.07]">
-                {year.year}
-              </span>
+              {/* Decorative: drawn as generated content, not text, so it is not read nor checked for contrast */}
+              <span
+                data-year={year.year}
+                className="absolute top-2 left-0 text-7xl leading-none font-black tracking-tighter text-stone-white-hover/[0.07] before:content-[attr(data-year)]"
+              />
               <span className="absolute top-0 left-1/2 z-[2] -translate-x-1/2 -translate-y-1/2 rounded-full bg-stone-white-hover px-2.5 py-1 text-[13px] font-black text-stone-custom">
                 {year.year}
               </span>
@@ -315,9 +351,7 @@ export default function AboutTimeline() {
                     style={cardStyle}
                   >
                     <div className={cn("flex items-start gap-4 sm:gap-5", !isLeft && "lg:flex-row-reverse")}>
-                      <div className="shrink-0">
-                        <Poster event={event} alt={t("timeline_poster_alt", { name })} />
-                      </div>
+                      <Poster event={event} alt={t("timeline_poster_alt", { name })} />
                       <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5", isLeft && "lg:text-right")}>
                         <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-brand-orange-light">
                           {t(event.dateKey)}
