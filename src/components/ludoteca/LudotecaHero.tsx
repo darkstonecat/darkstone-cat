@@ -1,17 +1,15 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
 
 interface LudotecaHeroProps {
-  totalGames: number;
-  totalWithExpansions: number;
+  /** The game count line, streamed in by the page (it depends on BGG). */
+  count: ReactNode;
 }
 
-export default function LudotecaHero({
-  totalGames,
-  totalWithExpansions,
-}: LudotecaHeroProps) {
+export default function LudotecaHero({ count }: LudotecaHeroProps) {
   const t = useTranslations("ludoteca");
 
   return (
@@ -34,7 +32,7 @@ export default function LudotecaHero({
           {t("hero_subtitle")}
         </motion.p>
         <p className="mt-3 text-sm text-brand-white/55">
-          {t("hero_count", { base: totalGames, total: totalWithExpansions })}
+          {count}
         </p>
         <p className="mx-auto mt-5 max-w-5xl text-base leading-relaxed text-pretty text-brand-white/75 md:text-balance">
           {t("hero_intro")}

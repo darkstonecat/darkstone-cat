@@ -7,7 +7,8 @@ import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import LudotecaHero from "@/components/ludoteca/LudotecaHero";
-import LudotecaClient from "@/components/ludoteca/LudotecaClient";
+import { LudotecaCollection, LudotecaCount } from "@/components/ludoteca/LudotecaContent";
+import { CollectionSkeleton, CountSkeleton } from "@/components/ludoteca/LudotecaSkeletons";
 import { fetchBggCollection } from "@/lib/bgg";
 
 export const revalidate = 86400;
@@ -48,8 +49,10 @@ export default async function LudotecaPage({
   const { locale } = await params;
   // Dynamic for now: LudotecaClient reads useSearchParams, and a static page would render the game grid only after hydration (the BGG fetch keeps its own cache).
   await connection();
-  const [collection, tNav, t] = await Promise.all([
-    fetchBggCollection(),
+  // Started here, awaited only inside the <Suspense> boundaries below: the header
+  // and the footer never wait for BGG (a cold cache can poll on 202 for over 30 s).
+  const collection = fetchBggCollection();
+  const [tNav, t] = await Promise.all([
     getTranslations({ locale, namespace: "nav" }),
     getTranslations({ locale, namespace: "metadata" }),
   ]);
@@ -58,60 +61,24 @@ export default async function LudotecaPage({
   ]);
   const webPageJsonLd = getWebPageJsonLd(locale, "/ludoteca", t("ludoteca_title"), t("ludoteca_description"));
 
-  const baseGames = collection.games.filter((g) => g.subtype !== "boardgameexpansion");
-  const itemListJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: t("ludoteca_title"),
-    numberOfItems: baseGames.length,
-    itemListElement: baseGames.slice(0, 50).map((game, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: game.name,
-      url: `https://boardgamegeek.com/boardgame/${game.id}`,
-    })),
-  };
-
   return (
     <main id="main-content" className="relative flex min-h-screen flex-col font-sans selection:bg-stone-300">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd([breadcrumbJsonLd, webPageJsonLd, itemListJsonLd]) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd([breadcrumbJsonLd, webPageJsonLd]) }}
       />
       <NavBar />
       <LudotecaHero
-        totalGames={collection.baseCount}
-        totalWithExpansions={collection.totalWithExpansions}
+        count={
+          <Suspense fallback={<CountSkeleton />}>
+            <LudotecaCount data={collection} locale={locale} />
+          </Suspense>
+        }
       />
 
       <section className="flex-1 bg-brand-beige pb-8 md:pb-20">
-        <Suspense
-          fallback={
-            <div className="container mx-auto px-4 pt-8 md:px-6">
-              {/* Toolbar skeleton */}
-              <div className="mb-6 flex items-center justify-between gap-4">
-                <div className="h-10 w-32 animate-pulse rounded-lg bg-stone-200" />
-                <div className="flex gap-2">
-                  <div className="h-10 w-28 animate-pulse rounded-lg bg-stone-200" />
-                  <div className="h-10 w-10 animate-pulse rounded-lg bg-stone-200" />
-                  <div className="h-10 w-10 animate-pulse rounded-lg bg-stone-200" />
-                </div>
-              </div>
-              {/* Grid skeleton */}
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                {Array.from({ length: 12 }).map((_, i) => (
-                  <div key={i} className="animate-pulse rounded-2xl bg-stone-200">
-                    <div className="aspect-4/5" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          }
-        >
-          <LudotecaClient
-            games={collection.games}
-            error={collection.error}
-          />
+        <Suspense fallback={<CollectionSkeleton />}>
+          <LudotecaCollection data={collection} listName={t("ludoteca_title")} />
         </Suspense>
       </section>
 

@@ -9,13 +9,13 @@ import LudotecaHero from '@/components/ludoteca/LudotecaHero'
 
 describe('LudotecaHero', () => {
   it('renders the descriptive heading and the visible intro paragraph', () => {
-    render(<LudotecaHero totalGames={104} totalWithExpansions={106} />)
+    render(<LudotecaHero count="hero_count" />)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('hero_title')
     expect(screen.getByText('hero_intro')).toBeVisible()
   })
 
-  it('still shows the game count', () => {
-    render(<LudotecaHero totalGames={104} totalWithExpansions={106} />)
+  it('shows the count slot', () => {
+    render(<LudotecaHero count="hero_count" />)
     expect(screen.getByText('hero_count')).toBeInTheDocument()
   })
 })
