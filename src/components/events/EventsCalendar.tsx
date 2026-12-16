@@ -53,9 +53,18 @@ function DayCell({ day, loaded, variant }: { day: EventsCalendarDay; loaded: Set
       aria-label={label}
       className={cn(
         base,
-        "text-brand-white no-underline hover:brightness-125",
-        day.kind === "special" ? "bg-brand-orange font-extrabold" : "bg-stone-custom font-bold",
-        day.isPast && "opacity-35",
+        "no-underline",
+        day.kind === "special" ? "font-extrabold" : "font-bold",
+        // A past day is outlined instead of faded: a faded fill under white text fell to 1.7:1.
+        day.isPast
+          ? cn(
+              "ring-2 ring-inset hover:bg-stone-100",
+              day.kind === "special" ? "text-brand-orange-text ring-brand-orange/60" : "text-stone-600 ring-stone-400"
+            )
+          : cn(
+              "text-brand-white hover:brightness-125",
+              day.kind === "special" ? "bg-brand-orange" : "bg-stone-custom"
+            ),
         day.isToday && "outline-2 outline-offset-2 outline-stone-custom"
       )}
     >

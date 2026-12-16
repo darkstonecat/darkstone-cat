@@ -71,7 +71,14 @@ describe('EventsCalendar', () => {
     expect(later.getAttribute('target')).toBe('_blank')
     expect(later.getAttribute('aria-label')).toContain('external')
 
-    expect(link(/Divendres 6 de novembre/).className).toContain('opacity-35')
+    // A past event day keeps its link but is outlined, not faded: a faded fill failed contrast (1.7-2.2:1).
+    const past = link(/Divendres 6 de novembre/)
+    expect(past.getAttribute('href')).toBeTruthy()
+    expect(past.className).not.toContain('opacity-')
+    expect(past.className).not.toContain('text-brand-white')
+    expect(past.className).not.toContain('bg-stone-custom')
+    expect(past.className).toContain('ring-2')
+    expect(past.className).toContain('text-stone-600')
     expect(document.querySelector('[aria-current="date"]')?.textContent).toContain('11')
   })
 

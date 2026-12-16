@@ -97,7 +97,7 @@ An event that ends before **06:00** (Madrid) counts as ending the day before (`m
 | Rule | Value |
 |---|---|
 | Range | Current month up to 6 months ahead; the previous arrow is disabled on the current month. |
-| Cells | Session days dark, special days orange, today ringed, past days faded. An event spanning several days is marked on each of its days, and each of those days opens its card. |
+| Cells | Session days dark, special days orange, today ringed, past days outlined (ring, readable number, still a link). An event spanning several days is marked on each of its days, and each of those days opens its card. |
 | Click | A day whose event is in the timeline opens that card and scrolls to it (the URL hash becomes `#event-<id>`). Any other day with an event opens Ludoya in a new tab. A day with a session and a special opens the special. |
 | Month change | Loads the month from `/api/events/calendar`; the timeline and the scroll position do not move. On failure the grid stays and offers Ludoya. |
 
