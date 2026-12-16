@@ -76,10 +76,15 @@ export default function CookieBanner() {
   useEffect(() => {
     if (!showBanner) return
     const timer = setTimeout(() => {
-      // Do not pull focus out of another open dialog (e.g. a document opened from `?doc=`).
+      // Only take focus while the visitor has not focused anything yet: never pull it out of a
+      // field they are typing in (sign-up, login) or of another dialog (a `?doc=` document).
       const active = document.activeElement
-      const otherDialog = active?.closest('[aria-modal="true"]')
-      if (otherDialog && otherDialog !== bannerRef.current) return
+      const untouched =
+        active === null ||
+        active === document.body ||
+        active === document.documentElement ||
+        active.id === 'main-content'
+      if (!untouched) return
       acceptBtnRef.current?.focus()
     }, 1800) // after entry animation (1.2s delay + 0.5s duration)
     document.addEventListener('keydown', handleKeyDown)

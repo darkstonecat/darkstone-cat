@@ -117,4 +117,26 @@ describe('CookieBanner', () => {
     expect(close).toHaveFocus()
     vi.useRealTimers()
   })
+  it('moves focus to Accept when the visitor has not focused anything yet', () => {
+    vi.useFakeTimers()
+    render(<CookieBanner />)
+    act(() => vi.advanceTimersByTime(2000))
+    expect(screen.getByRole('button', { name: 'accept' })).toHaveFocus()
+    vi.useRealTimers()
+  })
+
+  it('does not take focus from a field the visitor is already using', () => {
+    vi.useFakeTimers()
+    render(
+      <>
+        <input aria-label="email" />
+        <CookieBanner />
+      </>
+    )
+    const email = screen.getByRole('textbox', { name: 'email' })
+    email.focus()
+    act(() => vi.advanceTimersByTime(2000))
+    expect(email).toHaveFocus()
+    vi.useRealTimers()
+  })
 })

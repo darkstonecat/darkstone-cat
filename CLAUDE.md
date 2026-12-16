@@ -284,7 +284,7 @@ Ludoya **public v1 API** (`https://api.ludoya.com/public/v1`, header `X-Api-Key`
 
 ### Cookie Consent
 
-`CookieBanner` handles keys (Escape rejects, Tab trap) only while focus is inside it, and its delayed autofocus skips when focus is in another `aria-modal` dialog, so Escape in a document or admin dialog closes that dialog instead of rejecting cookies.
+`CookieBanner` handles keys (Escape rejects, Tab trap) only while focus is inside it, and its delayed autofocus (1.8 s) moves focus to "Acceptar" only while the visitor has not focused anything yet (`body`, `html` or `#main-content`): it never takes focus from a field being typed in or from another dialog, so Escape in a document or admin dialog closes that dialog instead of rejecting cookies.
 
 `src/hooks/useCookieConsent.ts` — Uses `useSyncExternalStore` for localStorage subscription (prevents hydration mismatch). Key: `darkstone_cookie_consent`. Status: `'accepted' | 'rejected' | null`. Google Analytics only loads when accepted.
 
