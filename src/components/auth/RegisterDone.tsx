@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { MdCheck, MdOutlineMail, MdRefresh } from "react-icons/md";
 import { Link } from "@/i18n/routing";
-import { createClient } from "@/lib/supabase/client";
 
 type ResendStatus = "idle" | "sending" | "sent" | "error";
 
@@ -34,6 +33,8 @@ export default function RegisterDone({ email, onBack }: Props) {
   async function handleResend() {
     if (status === "sending" || status === "sent") return;
     setStatus("sending");
+    // Imported on use: keeps supabase-js out of this route's JS, which is prefetched from public pages.
+    const { createClient } = await import("@/lib/supabase/client");
     const { error } = await createClient().auth.resend({ type: "signup", email });
     if (error) {
       setErrorKey(

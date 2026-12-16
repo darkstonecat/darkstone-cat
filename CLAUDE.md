@@ -245,7 +245,7 @@ Client state in `LudotecaClient.tsx`:
 ### Authentication
 
 - **Supabase Auth** with PKCE flow via `@supabase/ssr`
-- Client-side auth calls (`signUp`, `signInWithPassword`, `updateUser`) from `@/lib/supabase/client`
+- Client-side auth calls (`signUp`, `signInWithPassword`, `updateUser`) from `@/lib/supabase/client`, **imported on use** (`await import("@/lib/supabase/client")` inside the handler): a static import puts supabase-js (~73 KB brotli) in the route's JS, which Next prefetches from every page linking to it (the prerendered `/register` pulled it into the home). `tests/lib/public-bundle.test.ts` fails on a static supabase import reachable from a public route
 - Server-side helpers in `src/lib/supabase/auth.ts`: `getCurrentUser()`, `getCurrentMember()` (null for a former member)
 - Server Action `src/lib/supabase/actions.ts`: `updateMemberAfterSignup()` — encrypts DNI/phone via `@/lib/encryption`
 - Server Action `src/lib/profile/actions.ts`: `updateMemberProfile()` enforces the same rules as sign-up (`src/lib/validation/member-fields.ts`, `normalizeUsername`; names max 100), rejects non-string input and returns stable error codes (`invalid_name`, `invalid_phone`, `invalid_dni`, `invalid_postal_code`, `invalid_username`, `failed`, `unauthenticated`) that `ProfileEditForm` maps to translated messages. It never returns a database message (it logs only the Postgres error code)

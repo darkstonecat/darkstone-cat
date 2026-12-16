@@ -4,7 +4,6 @@ import { useState, useEffect, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/routing";
 import { motion, AnimatePresence } from "motion/react";
-import { createClient } from "@/lib/supabase/client";
 
 type FormStatus = "idle" | "submitting" | "success" | "error";
 
@@ -52,6 +51,8 @@ export default function ResetPasswordForm() {
     setErrorMessage("");
 
     try {
+      // Imported on use: keeps supabase-js out of this route's JS, which is prefetched from public pages.
+      const { createClient } = await import("@/lib/supabase/client");
       const supabase = createClient();
       const { error } = await supabase.auth.updateUser({ password });
 
