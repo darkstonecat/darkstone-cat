@@ -109,6 +109,13 @@
   100% { opacity: 1; transform: translateY(0) rotate(0deg); }
 }
 
+/* Subpage header entrance (PageHero): a short rise, no fade, so the text
+   counts for LCP from the first frame. */
+@keyframes page-hero-rise {
+  from { transform: translateY(20px); }
+  to   { transform: translateY(0); }
+}
+
 /* Cookie banner entrance / exit */
 @keyframes cookie-banner-enter {
   from { transform: translateX(40px); opacity: 0; }
@@ -198,5 +205,8 @@
     animation-duration: 0.9s;
     animation-timing-function: linear;
     animation-fill-mode: both;
+  }
+  .animate-page-hero {
+    animation: page-hero-rise 0.5s ease-out both;
   }
 }

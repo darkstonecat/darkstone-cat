@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import DocumentLink from "@/components/documents/DocumentLink";
+import PageHero from "@/components/PageHero";
 
 const linkClass = "font-semibold underline transition-opacity hover:opacity-80";
 
@@ -38,29 +39,7 @@ export default function LegalPageContent({ namespace, titleKey, introKey, sectio
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative flex items-center justify-center bg-stone-custom pt-32 pb-16">
-        <div className="container mx-auto px-6 text-center">
-          <motion.h1
-            className="text-4xl font-bold tracking-tight text-brand-white sm:text-5xl md:text-6xl"
-            initial={{ y: 30 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-          >
-            {t(titleKey)}
-          </motion.h1>
-          {introKey && (
-            <motion.p
-              className="mx-auto mt-6 max-w-2xl text-lg text-brand-white/60"
-              initial={{ y: 20 }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.6, delay: 0.15, ease: "easeOut" }}
-            >
-              {t(introKey)}
-            </motion.p>
-          )}
-        </div>
-      </section>
+      <PageHero title={t(titleKey)} subtitle={introKey ? t(introKey) : undefined} />
 
       {/* Sections */}
       <div className="bg-brand-beige text-stone-custom">

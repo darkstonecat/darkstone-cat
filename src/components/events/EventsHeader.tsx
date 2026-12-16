@@ -5,6 +5,7 @@ import { MdOutlineLocationOn, MdOutlineSchedule, MdStar } from "react-icons/md";
 import type { EventView } from "@/lib/events/agenda-format";
 import { eventAnchor } from "@/lib/events/links";
 import { SESSION_TIME_VALUES, VENUE } from "@/lib/venue";
+import PageHero from "@/components/PageHero";
 import { ArrowOutwardIcon } from "./icons";
 
 function BannerCountdown({ event }: { event: EventView }) {
@@ -74,37 +75,30 @@ export function SpecialBanners({ specials }: { specials: EventView[] }) {
 }
 
 /**
- * Short dark header of /events: title, one line of text, the session hours,
- * the venue and "free". `banners` is the special-event banners slot, which the
- * page streams in (it depends on Ludoya; the rest of the header does not).
+ * Header of /events: the shared PageHero (title, one line of text) with the
+ * session hours, the venue and "free" as chips. `banners` is the special-event
+ * banners slot, which the page streams in (it depends on Ludoya; the rest of
+ * the header does not).
  */
 export default function EventsHeader({ banners }: { banners?: ReactNode }) {
   const t = useTranslations("events");
   return (
-    <section className="bg-stone-custom px-4 pt-24 pb-8 text-stone-white-hover sm:px-6">
-      <div className="mx-auto flex max-w-[1240px] flex-col gap-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-col gap-2">
-            <h1 className="text-4xl leading-none font-extrabold tracking-tight sm:text-[44px]">{t("title")}</h1>
-            <p className="text-base text-stone-white-base sm:text-[17px]">{t("intro")}</p>
-          </div>
-          <ul className="flex flex-wrap gap-2 text-sm">
-            <li className="inline-flex items-center gap-2 rounded-full bg-stone-800 px-3.5 py-2">
-              <MdOutlineSchedule aria-hidden="true" className="text-brand-orange-light" />
-              {t("hours_chip", SESSION_TIME_VALUES)}
-            </li>
-            <li className="inline-flex items-center gap-2 rounded-full bg-stone-800 px-3.5 py-2">
-              <MdOutlineLocationOn aria-hidden="true" className="text-brand-orange-light" />
-              <a href={VENUE.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                {VENUE.name}&nbsp;<ArrowOutwardIcon />
-                <span className="sr-only"> {t("maps_new_tab")}</span>
-              </a>
-            </li>
-            <li className="inline-flex items-center rounded-full bg-stone-800 px-3.5 py-2">{t("free_chip")}</li>
-          </ul>
-        </div>
-        {banners}
-      </div>
-    </section>
+    <PageHero title={t("title")} subtitle={t("intro")}>
+      <ul className="mt-6 flex flex-wrap justify-center gap-2 text-sm text-stone-white-hover">
+        <li className="inline-flex items-center gap-2 rounded-full bg-stone-800 px-3.5 py-2">
+          <MdOutlineSchedule aria-hidden="true" className="text-brand-orange-light" />
+          {t("hours_chip", SESSION_TIME_VALUES)}
+        </li>
+        <li className="inline-flex items-center gap-2 rounded-full bg-stone-800 px-3.5 py-2">
+          <MdOutlineLocationOn aria-hidden="true" className="text-brand-orange-light" />
+          <a href={VENUE.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+            {VENUE.name}&nbsp;<ArrowOutwardIcon />
+            <span className="sr-only"> {t("maps_new_tab")}</span>
+          </a>
+        </li>
+        <li className="inline-flex items-center rounded-full bg-stone-800 px-3.5 py-2">{t("free_chip")}</li>
+      </ul>
+      {banners && <div className="mx-auto mt-8 max-w-[1240px] text-left empty:hidden">{banners}</div>}
+    </PageHero>
   );
 }

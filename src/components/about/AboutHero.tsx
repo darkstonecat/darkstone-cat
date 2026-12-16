@@ -1,39 +1,7 @@
-"use client";
-
 import { useTranslations } from "next-intl";
-import { motion } from "motion/react";
+import PageHero from "@/components/PageHero";
 
 export default function AboutHero() {
   const t = useTranslations("about_page");
-
-  return (
-    <section className="relative flex items-center justify-center bg-stone-custom pt-32 pb-16">
-      <div className="container mx-auto px-6 text-center">
-        <motion.p
-          className="text-sm font-medium uppercase tracking-widest text-brand-white/50"
-          initial={{ y: 20 }}
-          animate={{ y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          {t("hero_subtitle")}
-        </motion.p>
-        <motion.h1
-          className="mt-4 text-4xl font-bold tracking-tight text-brand-white sm:text-5xl md:text-6xl"
-          initial={{ y: 30 }}
-          animate={{ y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
-        >
-          {t("hero_title")}
-        </motion.h1>
-        <motion.p
-          className="mx-auto mt-6 text-lg text-brand-white/60"
-          initial={{ y: 20 }}
-          animate={{ y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          {t("founded")}
-        </motion.p>
-      </div>
-    </section>
-  );
+  return <PageHero eyebrow={t("hero_subtitle")} title={t("hero_title")} subtitle={t("founded")} />;
 }
