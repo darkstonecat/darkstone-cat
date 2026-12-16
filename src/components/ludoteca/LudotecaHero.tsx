@@ -13,7 +13,7 @@ export default function LudotecaHero({ count }: LudotecaHeroProps) {
   return (
     <PageHero title={t("hero_title")} subtitle={t("hero_subtitle")}>
       <p className="mt-3 text-sm text-brand-white/55">{count}</p>
-      <p className="mx-auto mt-5 max-w-4xl text-base leading-relaxed text-pretty text-brand-white/75 md:text-balance">
+      <p className="mx-auto mt-5 max-w-5xl text-base leading-relaxed text-pretty text-brand-white/75 md:text-balance">
         {t("hero_intro")}
       </p>
     </PageHero>

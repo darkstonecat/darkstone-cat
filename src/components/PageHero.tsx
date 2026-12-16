@@ -27,7 +27,7 @@ export default function PageHero({ title, eyebrow, subtitle, children, headingRe
         <h1
           ref={headingRef}
           tabIndex={headingRef ? -1 : undefined}
-          className="animate-page-hero mx-auto max-w-4xl text-4xl font-bold tracking-tight text-balance outline-none sm:text-5xl md:text-6xl"
+          className="animate-page-hero text-4xl font-bold tracking-tight text-balance outline-none sm:text-5xl md:text-6xl lg:text-pretty"
         >
           {title}
         </h1>
