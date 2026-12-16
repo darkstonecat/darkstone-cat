@@ -41,15 +41,16 @@ export default function LegalPageContent({ namespace, titleKey, introKey, sectio
     <>
       <PageHero title={t(titleKey)} subtitle={introKey ? t(introKey) : undefined} />
 
-      {/* Sections */}
+      {/* Sections. A rise without a fade: the first paragraphs can be the LCP,
+          and an opacity 0 start would hide them until hydration. */}
       <div className="bg-brand-beige text-stone-custom">
         {sections.map((section) => (
           <section key={section.titleKey} className="py-6 first:pt-16 last:pb-20">
             <div className="container mx-auto max-w-3xl px-6">
               <motion.h2
                 className="mb-8 text-2xl font-bold tracking-tight sm:text-3xl"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ y: 20 }}
+                whileInView={{ y: 0 }}
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ duration: 0.5 }}
               >
@@ -60,8 +61,8 @@ export default function LegalPageContent({ namespace, titleKey, introKey, sectio
                   <motion.p
                     key={pKey}
                     className="text-base leading-relaxed text-stone-custom/80"
-                    initial={{ opacity: 0, y: 15 }}
-                    whileInView={{ opacity: 1, y: 0 }}
+                    initial={{ y: 15 }}
+                    whileInView={{ y: 0 }}
                     viewport={{ once: true, margin: "-60px" }}
                     transition={{ duration: 0.4, delay: j * 0.05 }}
                   >

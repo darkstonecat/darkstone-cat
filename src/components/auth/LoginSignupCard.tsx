@@ -17,6 +17,9 @@ export default function LoginSignupCard() {
         width={800}
         height={400}
         quality={60}
+        // Eager: on phones its top edge reaches the first screen, and as the largest
+        // element there it becomes the LCP; lazy loading delayed it to about 2.7 s.
+        loading="eager"
         sizes="(min-width: 1088px) 520px, (min-width: 768px) 45vw, 100vw"
         className="h-[140px] w-full object-cover opacity-85 md:h-[180px]"
       />
