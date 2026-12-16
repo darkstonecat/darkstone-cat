@@ -286,6 +286,7 @@
     "hero_subtitle": "The Darkstone Catalunya board game collection",
     "hero_count": "{base} base games · {total} with expansions",
     "hero_intro": "Over 100 board games to play for free every Friday afternoon and Saturday morning at Centre Cívic Ca N'Aurell in Terrassa. No membership or booking needed: come along, pick a game and sit down to play. Browse the full collection here before you visit: strategy, co-op, family, party games and more.",
+    "loading_games": "Loading the games…",
     "error_loading": "Could not load the collection. Please try again later.",
     "empty_collection": "The collection has no games yet.",
     "no_results": "No games match the filters.",

@@ -1,19 +1,19 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { MdSearch, MdClose } from "react-icons/md";
-import type { Filters } from "./LudotecaClient";
-import SearchableMultiSelect from "./SearchableMultiSelect";
+import type { Filters } from "@/lib/ludoteca-filter";
 
 interface FilterSidebarProps {
   filters: Filters;
   onFiltersChange: (filters: Filters) => void;
   onReset: () => void;
   hasActiveFilters: boolean;
-  totalResults: number;
-  availableRankTypes: string[];
-  availableCategories: string[];
-  availableMechanics: string[];
+  /** Result count line of the mobile header (streamed: it depends on the collection). */
+  resultCount?: ReactNode;
+  /** The filters whose options come from the collection (rank, categories, mechanics), after age. */
+  dataFilters?: ReactNode;
   onClose?: () => void;
   isMobile?: boolean;
 }
@@ -42,10 +42,8 @@ export default function FilterSidebar({
   onFiltersChange,
   onReset,
   hasActiveFilters,
-  totalResults,
-  availableRankTypes,
-  availableCategories,
-  availableMechanics,
+  resultCount,
+  dataFilters,
   onClose,
   isMobile,
 }: FilterSidebarProps) {
@@ -71,9 +69,7 @@ export default function FilterSidebar({
             <h2 className="text-lg font-bold text-stone-900">
               {t("filter_panel_title")}
             </h2>
-            <p className="text-sm text-stone-600">
-              {t("results_count", { count: totalResults, total: totalResults })}
-            </p>
+            <p className="min-h-5 text-sm text-stone-600">{resultCount}</p>
           </div>
           <button
             onClick={onClose}
@@ -220,69 +216,7 @@ export default function FilterSidebar({
         </div>
       </fieldset>
 
-      {/* Rank types */}
-      {availableRankTypes.length > 0 && (
-        <>
-          <hr className="border-stone-200" />
-          <div>
-            <h2 className="mb-2.5 text-sm font-bold tracking-tight text-stone-custom">
-              {t("filter_rank_title")}
-            </h2>
-            <SearchableMultiSelect
-              options={availableRankTypes}
-              selected={filters.rankTypes}
-              onChange={(v) => update("rankTypes", v)}
-              placeholder={t("filter_select_placeholder")}
-              searchPlaceholder={t("filter_rank_placeholder")}
-              selectedLabel={(n) => t("filter_selected_count", { count: n })}
-              label={t("filter_rank_title")}
-              optionLabel={(rank) => t(`filter_rank_${rank}`)}
-            />
-          </div>
-        </>
-      )}
-
-      {/* Categories */}
-      {availableCategories.length > 0 && (
-        <>
-          <hr className="border-stone-200" />
-          <div>
-            <h2 className="mb-2.5 text-sm font-bold tracking-tight text-stone-custom">
-              {t("filter_categories_title")}
-            </h2>
-            <SearchableMultiSelect
-              options={availableCategories}
-              selected={filters.categories}
-              onChange={(v) => update("categories", v)}
-              placeholder={t("filter_select_placeholder")}
-              searchPlaceholder={t("filter_categories_placeholder")}
-              selectedLabel={(n) => t("filter_selected_count", { count: n })}
-              label={t("filter_categories_title")}
-            />
-          </div>
-        </>
-      )}
-
-      {/* Mechanics */}
-      {availableMechanics.length > 0 && (
-        <>
-          <hr className="border-stone-200" />
-          <div>
-            <h2 className="mb-2.5 text-sm font-bold tracking-tight text-stone-custom">
-              {t("filter_mechanics_title")}
-            </h2>
-            <SearchableMultiSelect
-              options={availableMechanics}
-              selected={filters.mechanics}
-              onChange={(v) => update("mechanics", v)}
-              placeholder={t("filter_select_placeholder")}
-              searchPlaceholder={t("filter_mechanics_placeholder")}
-              selectedLabel={(n) => t("filter_selected_count", { count: n })}
-              label={t("filter_mechanics_title")}
-            />
-          </div>
-        </>
-      )}
+      {dataFilters}
 
       {/* Clear filters */}
       {!isMobile && (

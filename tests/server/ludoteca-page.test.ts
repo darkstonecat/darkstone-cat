@@ -22,8 +22,9 @@ vi.mock('@/lib/seo', () => ({
 
 import LudotecaPage from '@/app/[locale]/ludoteca/page'
 import LudotecaHero from '@/components/ludoteca/LudotecaHero'
-import { LudotecaCollection, LudotecaCount } from '@/components/ludoteca/LudotecaContent'
-import { CollectionSkeleton, CountSkeleton } from '@/components/ludoteca/LudotecaSkeletons'
+import LudotecaClient from '@/components/ludoteca/LudotecaClient'
+import { LudotecaCount, LudotecaJsonLd } from '@/components/ludoteca/LudotecaContent'
+import { CountSkeleton } from '@/components/ludoteca/LudotecaSkeletons'
 
 function findAll(node: ReactNode, match: (el: ReactElement) => boolean, out: ReactElement[] = []): ReactElement[] {
   if (Array.isArray(node)) {
@@ -45,7 +46,7 @@ describe('ludoteca page', () => {
     expect(connection).toHaveBeenCalled()
   })
 
-  it('renders the header without waiting for BGG and streams the count and the collection', async () => {
+  it('renders without waiting for BGG and hands the one collection promise to every part', async () => {
     // The collection never resolves: a page that awaited it would never return.
     const page = await LudotecaPage({ params: Promise.resolve({ locale: 'es' }) })
 
@@ -53,15 +54,16 @@ describe('ludoteca page', () => {
     expect(findAll(page, (el) => el.type === LudotecaHero)).toHaveLength(1)
 
     const boundaries = findAll(page, (el) => el.type === Suspense).map((el) => {
-      const props = el.props as { fallback: ReactElement; children: ReactElement }
-      return [props.children.type, props.fallback.type, props.children.props] as const
+      const props = el.props as { fallback: ReactElement | null; children: ReactElement }
+      return [props.children.type, props.fallback?.type ?? null, props.children.props] as const
     })
     expect(boundaries.map(([child, fallback]) => [child, fallback])).toEqual([
       [LudotecaCount, CountSkeleton],
-      [LudotecaCollection, CollectionSkeleton],
+      [LudotecaJsonLd, null],
     ])
-    // Both share the one collection promise.
-    const data = (boundaries[0][2] as { data: unknown }).data
+    // The client gets the promise itself (not awaited): filters and toolbar render at once.
+    const [client] = findAll(page, (el) => el.type === LudotecaClient)
+    const data = (client.props as { collection: unknown }).collection
     expect(data).toBeInstanceOf(Promise)
     for (const [, , props] of boundaries) expect((props as { data: unknown }).data).toBe(data)
   })
@@ -81,8 +83,8 @@ describe('ludoteca streamed parts', () => {
     expect(text).toBe('hero_count:{"base":2,"total":3}')
   })
 
-  it('LudotecaCollection lists only base games in the ItemList JSON-LD', async () => {
-    const out = (await LudotecaCollection({ data: Promise.resolve(collection as never), listName: 'Ludoteca' })) as ReactElement
+  it('LudotecaJsonLd lists only base games in the ItemList JSON-LD', async () => {
+    const out = (await LudotecaJsonLd({ data: Promise.resolve(collection as never), listName: 'Ludoteca' })) as ReactElement
     const [script] = findAll(out, (el) => el.type === 'script')
     const json = JSON.parse((script.props as { dangerouslySetInnerHTML: { __html: string } }).dangerouslySetInnerHTML.__html)
     expect(json).toMatchObject({ '@type': 'ItemList', name: 'Ludoteca', numberOfItems: 2 })

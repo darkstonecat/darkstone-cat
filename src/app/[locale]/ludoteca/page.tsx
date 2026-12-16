@@ -7,8 +7,9 @@ import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import LudotecaHero from "@/components/ludoteca/LudotecaHero";
-import { LudotecaCollection, LudotecaCount } from "@/components/ludoteca/LudotecaContent";
-import { CollectionSkeleton, CountSkeleton } from "@/components/ludoteca/LudotecaSkeletons";
+import LudotecaClient from "@/components/ludoteca/LudotecaClient";
+import { LudotecaCount, LudotecaJsonLd } from "@/components/ludoteca/LudotecaContent";
+import { CountSkeleton } from "@/components/ludoteca/LudotecaSkeletons";
 import { fetchBggCollection } from "@/lib/bgg";
 
 export const revalidate = 86400;
@@ -49,8 +50,10 @@ export default async function LudotecaPage({
   const { locale } = await params;
   // Dynamic for now: LudotecaClient reads useSearchParams, and a static page would render the game grid only after hydration (the BGG fetch keeps its own cache).
   await connection();
-  // Started here, awaited only inside the <Suspense> boundaries below: the header
-  // and the footer never wait for BGG (a cold cache can poll on 202 for over 30 s).
+  // Started here and never awaited by the page: the header, the filters and the
+  // toolbar render at once, and only the count, the grid, the data-driven filters
+  // and the JSON-LD wait, each inside its own <Suspense> (a cold BGG cache can
+  // poll on 202 for over 30 s). LudotecaClient reads the promise with use().
   const collection = fetchBggCollection();
   const [tNav, t] = await Promise.all([
     getTranslations({ locale, namespace: "nav" }),
@@ -77,10 +80,11 @@ export default async function LudotecaPage({
       />
 
       <section className="flex-1 bg-brand-beige pb-8 md:pb-20">
-        <Suspense fallback={<CollectionSkeleton />}>
-          <LudotecaCollection data={collection} listName={t("ludoteca_title")} />
-        </Suspense>
+        <LudotecaClient collection={collection} />
       </section>
+      <Suspense fallback={null}>
+        <LudotecaJsonLd data={collection} listName={t("ludoteca_title")} />
+      </Suspense>
 
       <Footer />
       <ScrollToTop />

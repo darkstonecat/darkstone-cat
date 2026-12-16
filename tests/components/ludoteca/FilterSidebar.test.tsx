@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { Filters } from '@/components/ludoteca/LudotecaClient'
+import type { Filters } from '@/lib/ludoteca-filter'
 
 vi.mock('next-intl', () => ({
   useTranslations: vi.fn(() => (key: string, params?: Record<string, unknown>) => {
@@ -11,6 +11,7 @@ vi.mock('next-intl', () => ({
 }))
 
 import FilterSidebar from '@/components/ludoteca/FilterSidebar'
+import DataFilters from '@/components/ludoteca/DataFilters'
 
 const defaultFilters: Filters = {
   search: '',
@@ -34,10 +35,6 @@ function renderSidebar(overrides: Partial<Parameters<typeof FilterSidebar>[0]> =
       onFiltersChange={onFiltersChange}
       onReset={onReset}
       hasActiveFilters={false}
-      totalResults={42}
-      availableRankTypes={[]}
-      availableCategories={[]}
-      availableMechanics={[]}
       {...overrides}
     />
   )
@@ -121,8 +118,24 @@ describe('FilterSidebar', () => {
     ).toBeInTheDocument()
   })
 
-  it('renders searchable multi-select for categories when available', () => {
-    renderSidebar({ availableCategories: ['Strategy', 'Family'] })
+  it('renders the data filters and the result count it is given', () => {
+    renderSidebar({ isMobile: true, dataFilters: <p>data filters</p>, resultCount: '42 results' })
+    expect(screen.getByText('data filters')).toBeInTheDocument()
+    expect(screen.getByText('42 results')).toBeInTheDocument()
+  })
+})
+
+describe('DataFilters', () => {
+  it('renders a searchable multi-select only for the groups with options', () => {
+    render(
+      <DataFilters
+        options={{ rankTypes: [], categories: ['Strategy', 'Family'], mechanics: [] }}
+        filters={defaultFilters}
+        onFiltersChange={vi.fn()}
+      />
+    )
     expect(screen.getByText('filter_categories_title')).toBeInTheDocument()
+    expect(screen.queryByText('filter_rank_title')).toBeNull()
+    expect(screen.queryByText('filter_mechanics_title')).toBeNull()
   })
 })

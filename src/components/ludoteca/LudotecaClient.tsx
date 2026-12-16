@@ -1,62 +1,32 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect, useRef, startTransition } from "react";
+import { Suspense, useState, useMemo, useCallback, useEffect, useRef, startTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { DOCUMENT_PARAM } from "@/lib/documents";
 import { useTranslations } from "next-intl";
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { MdTune, MdSwapVert, MdGridView, MdViewList } from "react-icons/md";
-import type { BggGame } from "@/lib/bgg";
-import { DEFAULT_LUDOTECA_SORT, isLudotecaSort, sortGames, type LudotecaSort } from "@/lib/ludoteca-sort";
+import { DEFAULT_FILTERS, type Filters } from "@/lib/ludoteca-filter";
+import { DEFAULT_LUDOTECA_SORT, isLudotecaSort, type LudotecaSort } from "@/lib/ludoteca-sort";
+import { CollectionDataFilters } from "./DataFilters";
 import FilterSidebar from "./FilterSidebar";
-import GameGrid from "./GameGrid";
-import Pagination from "./Pagination";
+import LudotecaResults, { ResultCount } from "./LudotecaResults";
+import { DataFiltersSkeleton, GameGridSkeleton } from "./LudotecaSkeletons";
 import SortDropdown from "./SortDropdown";
-
-const GameDetailModal = dynamic(() => import("./GameDetailModal"), { ssr: false });
+import type { CollectionPromise, GameQuery } from "./useCollection";
 
 const FOCUSABLE_SELECTOR =
   'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 interface LudotecaClientProps {
-  games: BggGame[];
-  error?: "timeout" | "api_error" | "parse_error";
+  /**
+   * The BGG collection, still loading. Everything that does not depend on it
+   * (filters, sort, view toggles) renders at once; the grid, the data-driven
+   * filters and the counts wait inside their own <Suspense>.
+   */
+  collection: CollectionPromise;
 }
-
-export interface Filters {
-  search: string;
-  gameType: string[];
-  rankTypes: string[];
-  players: number[];
-  duration: string[];
-  weight: number[];
-  age: number[];
-  categories: string[];
-  mechanics: string[];
-}
-
-export const DEFAULT_FILTERS: Filters = {
-  search: "",
-  gameType: ["boardgame"],
-  rankTypes: [],
-  players: [],
-  duration: [],
-  weight: [],
-  age: [],
-  categories: [],
-  mechanics: [],
-};
-
-const DURATION_RANGES: Record<string, [number, number]> = {
-  lt30: [0, 29],
-  "30-60": [30, 60],
-  "60-120": [61, 120],
-  "120-180": [121, 180],
-  "180-240": [181, 240],
-  "240+": [241, Infinity],
-};
 
 const PAGE_SIZE_OPTIONS = [24, 48, 96, 192] as const;
 const DEFAULT_PAGE_SIZE = 24;
@@ -130,7 +100,7 @@ function serializeStateToUrl(
   window.history.replaceState(null, "", url);
 }
 
-export default function LudotecaClient({ games, error }: LudotecaClientProps) {
+export default function LudotecaClient({ collection }: LudotecaClientProps) {
   const t = useTranslations("ludoteca");
   const searchParams = useSearchParams();
 
@@ -144,18 +114,6 @@ export default function LudotecaClient({ games, error }: LudotecaClientProps) {
   const [viewMode, setViewMode] = useState<"grid" | "list">(() => initFromUrl()?.viewMode ?? "grid");
   const [itemsPerPage, setItemsPerPage] = useState(() => initFromUrl()?.perPage ?? DEFAULT_PAGE_SIZE);
   const [currentPage, setCurrentPage] = useState(() => initFromUrl()?.page ?? 1);
-  const [selectedGame, setSelectedGame] = useState<BggGame | null>(null);
-  const modalTriggerRef = useRef<HTMLElement | null>(null);
-  const allGamesMap = useMemo(() => new Map(games.map((g) => [g.id, g])), [games]);
-  const expansionToBaseMap = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const game of games) {
-      for (const exp of game.expansions) {
-        map.set(exp.id, game.id);
-      }
-    }
-    return map;
-  }, [games]);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [mobileSortOpen, setMobileSortOpen] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -170,105 +128,20 @@ export default function LudotecaClient({ games, error }: LudotecaClientProps) {
     return () => clearTimeout(timer);
   }, [filters.search]);
 
-  const filtered = useMemo(() => {
-    let result = [...games];
-    const search = debouncedSearch.toLowerCase();
+  const query = useMemo((): GameQuery => ({ search: debouncedSearch, filters, sortBy }), [debouncedSearch, filters, sortBy]);
 
-    if (search) {
-      result = result.filter(
-        (g) =>
-          g.name.toLowerCase().includes(search) ||
-          (g.originalName?.toLowerCase().includes(search) ?? false)
-      );
-    }
-
-    if (filters.gameType.length > 0) {
-      result = result.filter((g) => filters.gameType.includes(g.subtype));
-    }
-
-    if (filters.rankTypes.length > 0) {
-      result = result.filter((g) => {
-        let ranks = g.rankTypes;
-        if (ranks.length === 0 && g.subtype === "boardgameexpansion") {
-          const baseId = expansionToBaseMap.get(g.id);
-          if (baseId) {
-            const base = allGamesMap.get(baseId);
-            if (base) ranks = base.rankTypes;
-          }
-        }
-        return filters.rankTypes.some((r) => ranks.includes(r));
-      });
-    }
-
-    if (filters.players.length > 0) {
-      result = result.filter((g) =>
-        filters.players.some(
-          (p) => g.minPlayers <= p && g.maxPlayers >= p
-        )
-      );
-    }
-
-    if (filters.duration.length > 0) {
-      result = result.filter(
-        (g) =>
-          g.playingTime > 0 &&
-          filters.duration.some((d) => {
-            const range = DURATION_RANGES[d];
-            if (!range) return false;
-            return g.playingTime >= range[0] && g.playingTime <= range[1];
-          })
-      );
-    }
-
-    if (filters.weight.length > 0) {
-      result = result.filter(
-        (g) =>
-          g.weight > 0 &&
-          filters.weight.some((w) => Math.round(g.weight) === w)
-      );
-    }
-
-    if (filters.age.length > 0) {
-      result = result.filter(
-        (g) =>
-          g.minAge > 0 && filters.age.some((a) => g.minAge <= a)
-      );
-    }
-
-    if (filters.categories.length > 0) {
-      result = result.filter((g) =>
-        filters.categories.some((c) => g.categories.includes(c))
-      );
-    }
-
-    if (filters.mechanics.length > 0) {
-      result = result.filter((g) =>
-        filters.mechanics.some((m) => g.mechanics.includes(m))
-      );
-    }
-
-    return sortGames(result, sortBy);
-  }, [games, debouncedSearch, filters, sortBy, allGamesMap, expansionToBaseMap]);
-
-  // Pagination
-  const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
-  const safePage = Math.min(currentPage, totalPages);
-  const startIndex = (safePage - 1) * itemsPerPage;
-  const paginatedGames = filtered.slice(startIndex, startIndex + itemsPerPage);
-
+  // Urgent, not a transition: the search field and the chips are controlled, and
+  // while the collection loads a transition would be held until it arrives
+  // (the results suspend), so what the visitor types would not show.
   const setFiltersAndReset = useCallback((newFilters: Filters) => {
-    startTransition(() => {
-      setFilters(newFilters);
-      setCurrentPage(1);
-    });
+    setFilters(newFilters);
+    setCurrentPage(1);
   }, []);
 
   const resetFilters = useCallback(() => {
-    startTransition(() => {
-      setFilters(DEFAULT_FILTERS);
-      setDebouncedSearch("");
-      setCurrentPage(1);
-    });
+    setFilters(DEFAULT_FILTERS);
+    setCurrentPage(1);
+    startTransition(() => setDebouncedSearch(""));
   }, []);
 
   const handlePageChange = useCallback((page: number) => {
@@ -276,10 +149,15 @@ export default function LudotecaClient({ games, error }: LudotecaClientProps) {
     resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
+  const handleItemsPerPageChange = useCallback((size: number) => {
+    setItemsPerPage(size);
+    setCurrentPage(1);
+  }, []);
+
   // Sync state → URL
   useEffect(() => {
-    serializeStateToUrl(debouncedSearch, filters, sortBy, viewMode, safePage, itemsPerPage);
-  }, [debouncedSearch, filters, sortBy, viewMode, safePage, itemsPerPage]);
+    serializeStateToUrl(debouncedSearch, filters, sortBy, viewMode, currentPage, itemsPerPage);
+  }, [debouncedSearch, filters, sortBy, viewMode, currentPage, itemsPerPage]);
 
   // Focus trap for mobile filter panel
   useEffect(() => {
@@ -316,21 +194,6 @@ export default function LudotecaClient({ games, error }: LudotecaClientProps) {
     return () => panel.removeEventListener("keydown", handleKeyDown);
   }, [mobileFilterOpen]);
 
-  const allRankTypes = useMemo(
-    () => [...new Set(games.flatMap((g) => g.rankTypes))].sort(),
-    [games]
-  );
-
-  const allCategories = useMemo(
-    () => [...new Set(games.flatMap((g) => g.categories))].sort(),
-    [games]
-  );
-
-  const allMechanics = useMemo(
-    () => [...new Set(games.flatMap((g) => g.mechanics))].sort(),
-    [games]
-  );
-
   const hasActiveFilters = useMemo(
     () =>
       filters.search !== "" ||
@@ -355,21 +218,12 @@ export default function LudotecaClient({ games, error }: LudotecaClientProps) {
     { value: "weight-asc", label: t("sort_weight_asc") },
   ], [t]);
 
-  if (error) {
-    return (
-      <div className="container mx-auto max-w-6xl px-6 pt-16 text-center">
-        <p className="text-lg text-stone-600">{t("error_loading")}</p>
-      </div>
-    );
-  }
-
-  if (games.length === 0) {
-    return (
-      <div className="container mx-auto max-w-6xl px-6 pt-16 text-center">
-        <p className="text-lg text-stone-600">{t("empty_collection")}</p>
-      </div>
-    );
-  }
+  // The filters whose options come from the collection: placeholders until it arrives.
+  const dataFilters = (
+    <Suspense fallback={<DataFiltersSkeleton />}>
+      <CollectionDataFilters collection={collection} filters={filters} onFiltersChange={setFiltersAndReset} />
+    </Suspense>
+  );
 
   return (
     <div ref={resultsRef} className="container mx-auto max-w-7xl scroll-mt-16 px-4 pt-6 sm:px-6">
@@ -431,10 +285,7 @@ export default function LudotecaClient({ games, error }: LudotecaClientProps) {
               onFiltersChange={setFiltersAndReset}
               onReset={resetFilters}
               hasActiveFilters={hasActiveFilters}
-              totalResults={filtered.length}
-              availableRankTypes={allRankTypes}
-              availableCategories={allCategories}
-              availableMechanics={allMechanics}
+              dataFilters={dataFilters}
             />
           </div>
           <div className="mt-4 flex justify-center">
@@ -526,53 +377,19 @@ export default function LudotecaClient({ games, error }: LudotecaClientProps) {
             </div>
           </div>
 
-          {filtered.length === 0 ? (
-            <div role="status" aria-live="polite" className="mt-16 text-center">
-              <p className="text-lg text-stone-600">{t("no_results")}</p>
-              <button
-                onClick={resetFilters}
-                className="mt-4 rounded-lg bg-stone-custom px-6 py-2 text-sm font-medium text-brand-white transition-opacity hover:opacity-80"
-              >
-                {t("filter_clear")}
-              </button>
-            </div>
-          ) : (
-            <>
-              <GameGrid
-                games={paginatedGames}
-                viewMode={viewMode}
-                onSelectGame={(game) => {
-                  modalTriggerRef.current = document.activeElement as HTMLElement;
-                  setSelectedGame(game);
-                }}
-              />
-
-              <Pagination
-                currentPage={safePage}
-                totalPages={totalPages}
-                totalItems={filtered.length}
-                itemsPerPage={itemsPerPage}
-                onPageChange={handlePageChange}
-                onItemsPerPageChange={(size) => {
-                  setItemsPerPage(size);
-                  setCurrentPage(1);
-                }}
-              />
-
-              <div className="mt-6 flex justify-center md:hidden">
-                <a href="https://boardgamegeek.com/" target="_blank" rel="noopener noreferrer">
-                  <Image
-                    src="/images/logos/powered-by-bgg.png"
-                    alt="Powered by BoardGameGeek"
-                    width={144}
-                    height={42}
-                    quality={60}
-                    className="h-auto w-36 opacity-70 transition-opacity hover:opacity-100"
-                  />
-                </a>
-              </div>
-            </>
-          )}
+          <Suspense fallback={<GameGridSkeleton viewMode={viewMode} count={itemsPerPage} />}>
+            <LudotecaResults
+              collection={collection}
+              query={query}
+              viewMode={viewMode}
+              currentPage={currentPage}
+              itemsPerPage={itemsPerPage}
+              onPageChange={handlePageChange}
+              onPageClamp={setCurrentPage}
+              onItemsPerPageChange={handleItemsPerPageChange}
+              onReset={resetFilters}
+            />
+          </Suspense>
         </div>
       </div>
 
@@ -593,10 +410,12 @@ export default function LudotecaClient({ games, error }: LudotecaClientProps) {
                 onFiltersChange={setFiltersAndReset}
                 onReset={resetFilters}
                 hasActiveFilters={hasActiveFilters}
-                totalResults={filtered.length}
-                availableRankTypes={allRankTypes}
-                availableCategories={allCategories}
-                availableMechanics={allMechanics}
+                resultCount={
+                  <Suspense fallback={null}>
+                    <ResultCount collection={collection} query={query} format={(count) => t("results_count", { count, total: count })} />
+                  </Suspense>
+                }
+                dataFilters={dataFilters}
                 onClose={() => setMobileFilterOpen(false)}
                 isMobile
               />
@@ -606,26 +425,17 @@ export default function LudotecaClient({ games, error }: LudotecaClientProps) {
                 onClick={() => setMobileFilterOpen(false)}
                 className="w-full rounded-full bg-brand-orange py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
               >
-                {t("filter_apply")} ({filtered.length})
+                {t("filter_apply")}
+                <Suspense fallback={null}>
+                  {" "}
+                  <ResultCount collection={collection} query={query} format={(count) => `(${count})`} />
+                </Suspense>
               </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Game detail modal */}
-      <AnimatePresence>
-        {selectedGame && (
-          <GameDetailModal
-            game={selectedGame}
-            allGames={allGamesMap}
-            onClose={() => {
-              setSelectedGame(null);
-              requestAnimationFrame(() => modalTriggerRef.current?.focus());
-            }}
-          />
-        )}
-      </AnimatePresence>
     </div>
   );
 }
