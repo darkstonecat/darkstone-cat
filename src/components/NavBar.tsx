@@ -28,9 +28,15 @@ const NAV_LINKS = [
   { href: "/contact", key: "contact" },
 ] as const;
 
+/**
+ * Opacity of the desktop links that are not the current page. Blended over the
+ * light theme it must keep 4.5:1 (0.55 gave 3.7:1 on the home hero).
+ */
+export const INACTIVE_LINK_OPACITY = 0.65;
+
 // Theme for the home page scroll sections (backdrop adaptation)
 const HOME_SECTION_IDS = ["about", "activities", "schedule", "join-us", "location", "collaborators"] as const;
-const SECTION_THEMES: Record<string, { text: string; bg: string }> = {
+export const SECTION_THEMES: Record<string, { text: string; bg: string }> = {
   "": { text: "#1c1917", bg: "#EEE8DC" },
   about: { text: "#FAFAF9", bg: "#1C1917" },
   activities: { text: "#1c1917", bg: "#EEE8DC" },
@@ -41,7 +47,7 @@ const SECTION_THEMES: Record<string, { text: string; bg: string }> = {
 };
 
 // Fixed themes for subpages
-const SUBPAGE_THEMES: Record<string, { text: string; bg: string }> = {
+export const SUBPAGE_THEMES: Record<string, { text: string; bg: string }> = {
   "/about": { text: "#FAFAF9", bg: "#1C1917" },
   "/ludoteca": { text: "#FAFAF9", bg: "#1C1917" },
   "/contact": { text: "#FAFAF9", bg: "#1C1917" },
@@ -352,7 +358,7 @@ export default function NavBar() {
                 <span
                   style={{
                     color: theme.text,
-                    opacity: isActive(link.href) ? 1 : 0.55,
+                    opacity: isActive(link.href) ? 1 : INACTIVE_LINK_OPACITY,
                     transition: "color 0.4s, opacity 0.2s",
                   }}
                 >

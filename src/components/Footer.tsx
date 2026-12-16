@@ -104,7 +104,7 @@ export default function Footer() {
             </div>
 
             <div className="mt-3 border-t border-stone-800 pt-4">
-              <span className="mb-3 block text-xs uppercase tracking-[0.15em] text-stone-500">
+              <span className="mb-3 block text-xs uppercase tracking-[0.15em] text-stone-400">
                 {t("supportedBy")}
               </span>
               <div className="flex items-center gap-10">
@@ -142,7 +142,7 @@ export default function Footer() {
 
           {/* Col 2 — Navigation (center) */}
           <motion.div {...columnAnimation(0.1)} className="md:text-center md:flex md:flex-col md:items-center">
-            <span className="mb-5 block text-xs uppercase tracking-[0.15em] text-stone-500">
+            <span className="mb-5 block text-xs uppercase tracking-[0.15em] text-stone-400">
               {t("navigation")}
             </span>
             <nav aria-label="Footer navigation" className="flex flex-col gap-2">
@@ -160,7 +160,7 @@ export default function Footer() {
 
           {/* Col 3 — Location + Schedule (right) */}
           <motion.div {...columnAnimation(0.2)} className="md:text-right md:flex md:flex-col md:items-end">
-            <span className="mb-3 block text-xs uppercase tracking-[0.15em] text-stone-500">
+            <span className="mb-3 block text-xs uppercase tracking-[0.15em] text-stone-400">
               {t("locationLabel")}
             </span>
             <a
@@ -180,7 +180,7 @@ export default function Footer() {
               </p>
             </a>
 
-            <span className="mt-4 mb-2 block text-xs uppercase tracking-[0.15em] text-stone-500">
+            <span className="mt-4 mb-2 block text-xs uppercase tracking-[0.15em] text-stone-400">
               {t("scheduleLabel")}
             </span>
             <div className="space-y-1">
