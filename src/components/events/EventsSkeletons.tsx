@@ -4,11 +4,6 @@ import { cn } from "@/lib/utils";
 // Placeholders shown while /events waits for Ludoya (see EventsContent). They
 // keep the size of what replaces them; `animate-pulse` stops under reduced motion.
 
-/** One banner-sized block in the dark header (most weeks show at least one special). */
-export function BannerSkeleton() {
-  return <div aria-hidden="true" className="min-h-24 animate-pulse rounded-[18px] bg-stone-800 sm:min-h-28" />;
-}
-
 /** The desktop sidebar calendar card. */
 export function CalendarSkeleton() {
   return (

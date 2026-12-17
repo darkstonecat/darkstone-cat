@@ -10,7 +10,7 @@ import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import EventsHeader from "@/components/events/EventsHeader";
 import { EventsBanners, EventsMain, EventsSidebarCalendar } from "@/components/events/EventsContent";
-import { BannerSkeleton, CalendarSkeleton, TimelineSkeleton } from "@/components/events/EventsSkeletons";
+import { CalendarSkeleton, TimelineSkeleton } from "@/components/events/EventsSkeletons";
 import HowItWorks from "@/components/events/HowItWorks";
 
 // Seat counts come from the 60 s Ludoya data cache (`fetchMemberAreaSessions`).
@@ -75,7 +75,9 @@ export default async function EventsPage({
       <NavBar />
       <EventsHeader
         banners={
-          <Suspense fallback={<BannerSkeleton />}>
+          // No placeholder: most weeks have no special, and a box that vanished (or
+          // grew to 2-3 banners) moved the whole page when Ludoya answered (CLS).
+          <Suspense fallback={null}>
             <EventsBanners data={data} />
           </Suspense>
         }

@@ -22,7 +22,7 @@ import EventsPage from '@/app/[locale]/events/page'
 import EventsHeader from '@/components/events/EventsHeader'
 import HowItWorks from '@/components/events/HowItWorks'
 import { EventsBanners, EventsMain, EventsSidebarCalendar } from '@/components/events/EventsContent'
-import { BannerSkeleton, CalendarSkeleton, TimelineSkeleton } from '@/components/events/EventsSkeletons'
+import { CalendarSkeleton, TimelineSkeleton } from '@/components/events/EventsSkeletons'
 
 function findAll(node: ReactNode, match: (el: ReactElement) => boolean, out: ReactElement[] = []): ReactElement[] {
   if (Array.isArray(node)) {
@@ -54,11 +54,13 @@ describe('events page', () => {
     expect(findAll(page, (el) => el.type === HowItWorks)).toHaveLength(1)
 
     const boundaries = findAll(page, (el) => el.type === Suspense).map((el) => {
-      const props = el.props as { fallback: ReactElement; children: ReactElement }
-      return [props.children.type, props.fallback.type, props.children.props] as const
+      const props = el.props as { fallback: ReactElement | null; children: ReactElement }
+      return [props.children.type, props.fallback?.type ?? null, props.children.props] as const
     })
     expect(boundaries.map(([child, fallback]) => [child, fallback])).toEqual([
-      [EventsBanners, BannerSkeleton],
+      // No placeholder: specials are rare, and a box that vanished (or grew to
+      // 2-3 banners) moved the whole page down or up when Ludoya answered (CLS).
+      [EventsBanners, null],
       [EventsSidebarCalendar, CalendarSkeleton],
       [EventsMain, TimelineSkeleton],
     ])

@@ -64,7 +64,7 @@ export function SpecialBanners({ specials }: { specials: EventView[] }) {
   const t = useTranslations("events");
   if (specials.length === 0) return null;
   return (
-    <ul aria-label={t("banners_label")} className="flex flex-col gap-2.5">
+    <ul aria-label={t("banners_label")} className="mt-8 flex flex-col gap-2.5">
       {specials.map((event) => (
         <li key={event.id}>
           <SpecialBanner event={event} />
@@ -98,7 +98,9 @@ export default function EventsHeader({ banners }: { banners?: ReactNode }) {
         </li>
         <li className="inline-flex items-center rounded-full bg-stone-800 px-3.5 py-2">{t("free_chip")}</li>
       </ul>
-      {banners && <div className="mx-auto mt-8 max-w-[1240px] text-left empty:hidden">{banners}</div>}
+      {/* No margin here: with no specials the slot must take no space at all (the
+          streamed boundary leaves a hidden <template>, so :empty would not match). */}
+      {banners && <div className="mx-auto max-w-[1240px] text-left">{banners}</div>}
     </PageHero>
   );
 }
