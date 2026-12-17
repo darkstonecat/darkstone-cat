@@ -37,7 +37,7 @@ export async function generateMetadata({
     alternates,
     openGraph: {
       title: t("home_og_title"),
-      description: t("home_og_description"),
+      description: t("home_description"),
       url: alternates.canonical,
       siteName: "Darkstone Catalunya",
       locale: localeToOg[locale] ?? "ca_ES",
@@ -49,7 +49,7 @@ export async function generateMetadata({
       site: "@darkstonecat",
       creator: "@darkstonecat",
       title: t("home_og_title"),
-      description: t("home_og_description"),
+      description: t("home_description"),
     },
   };
 }

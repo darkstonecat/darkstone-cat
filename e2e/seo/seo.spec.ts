@@ -5,7 +5,7 @@ const SEO_PAGES = [
   { path: '/about', expectTitle: /qui som|about/i },
   { path: '/ludoteca', expectTitle: /ludoteca/i },
   { path: '/contact', expectTitle: /contacte|contact/i },
-  { path: '/events', expectTitle: /esdeveniments|events/i },
+  { path: '/events', expectTitle: /agenda|events/i },
   { path: '/faq', expectTitle: /faq|preguntes/i },
 ] as const
 

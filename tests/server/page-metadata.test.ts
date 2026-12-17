@@ -16,9 +16,13 @@ vi.mock('next-intl/server', () => ({
 }))
 vi.mock('@/lib/bgg', () => ({ fetchBggCollectionCount: vi.fn() }))
 vi.mock('@/lib/supabase/member-count', () => ({ fetchActiveMemberCount: vi.fn() }))
+vi.mock('@/lib/events/page-data', () => ({ loadEventsPageData: vi.fn() }))
 
 import { generateMetadata as contactMetadata } from '@/app/[locale]/contact/page'
 import { generateMetadata as aboutMetadata } from '@/app/[locale]/about/page'
+import { generateMetadata as homeMetadata } from '@/app/[locale]/page'
+import { generateMetadata as eventsMetadata } from '@/app/[locale]/events/page'
+import { generateMetadata as faqMetadata } from '@/app/[locale]/faq/page'
 
 // The layout appends this to every page title (title.template).
 const SUFFIX = ' | Darkstone Catalunya'
@@ -27,8 +31,11 @@ const MAX_TITLE = 62
 const MAX_DESCRIPTION = 160
 
 const PAGES = [
+  ['/', homeMetadata],
   ['/contact', contactMetadata],
   ['/about', aboutMetadata],
+  ['/events', eventsMetadata],
+  ['/faq', faqMetadata],
 ] as const
 const LOCALES: Locale[] = ['ca', 'es', 'en']
 
@@ -37,7 +44,8 @@ const cases = PAGES.flatMap(([path, fn]) => LOCALES.map((locale) => [path, local
 describe('page metadata', () => {
   it.each(cases)('%s (%s) has a title and description that fit in a search result', async (_path, locale, fn) => {
     const meta = await fn({ params: Promise.resolve({ locale }) })
-    const title = `${meta.title as string}${SUFFIX}`
+    // The home sets its own full title (it already starts with the name).
+    const title = _path === '/' ? (meta.title as string) : `${meta.title as string}${SUFFIX}`
     const description = meta.description as string
     expect(title.length).toBeLessThanOrEqual(MAX_TITLE)
     expect(description.length).toBeGreaterThan(50)
@@ -53,5 +61,13 @@ describe('page metadata', () => {
       expect(description).toContain(session.opens)
       expect(description).toContain(session.closes)
     }
+  })
+
+  it.each(LOCALES)('the home (%s) shares its search description and says it is free', async (locale) => {
+    const meta = await homeMetadata({ params: Promise.resolve({ locale }) })
+    const description = meta.description as string
+    expect(meta.openGraph?.description).toBe(description)
+    expect(meta.twitter?.description).toBe(description)
+    expect(description).toMatch({ ca: /gratis/, es: /gratis/, en: /free/ }[locale])
   })
 })
