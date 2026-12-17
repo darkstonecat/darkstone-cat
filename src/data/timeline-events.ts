@@ -41,7 +41,7 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     type: "major",
     image: "/images/timeline/2024-11-30-egara-juga-2024.webp",
     imageSize: { width: 627, height: 627 },
-    links: { instagram: "https://www.instagram.com/p/DDAoLiqNFdj/", web: EGARA_JUGA_URL },
+    links: { instagram: "https://www.instagram.com/p/DDHPxd5t86K/", web: EGARA_JUGA_URL },
   },
   {
     id: 3,
@@ -96,7 +96,7 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     type: "major",
     image: "/images/timeline/2025-11-29-egara-juga-2025.webp",
     imageSize: { width: 512, height: 640 },
-    links: { instagram: "https://www.instagram.com/p/DRsLVoyCIws/", web: EGARA_JUGA_URL },
+    links: { instagram: "https://www.instagram.com/reel/DR5Gk22CDL6/", web: EGARA_JUGA_URL },
   },
   {
     id: 9,
@@ -118,7 +118,7 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     type: "major",
     image: "/images/timeline/2026-02-28-cronomaster.webp",
     imageSize: { width: 640, height: 640 },
-    links: { instagram: "https://www.instagram.com/p/DVYXkN1DUBX/" },
+    links: { instagram: "https://www.instagram.com/reel/DVWOHCtDCb3/" },
   },
   {
     id: 12,
@@ -173,7 +173,7 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     type: "major",
     image: "/images/timeline/2026-11-28-egara-juga-2026.webp",
     imageSize: { width: 452, height: 640 },
-    links: { instagram: "https://www.instagram.com/p/DgSZ2OLiJox/", web: EGARA_JUGA_URL },
+    links: { instagram: "https://www.instagram.com/reel/DgYDJKjofZY/", web: EGARA_JUGA_URL },
   },
   {
     id: 16,
