@@ -32,6 +32,9 @@ test.describe('Profile details shell', () => {
 
 // These tests write profile data, so they use the dedicated editor user (the shared
 // member is read by other specs in parallel) and run one after another.
+// Every test that writes the shared e2e-editor member belongs in this serial group. The edit
+// form saves the whole row (newsletter, gaming usernames), so a save running in parallel in
+// another file undid the switch and BGG changes of the tests below (CI flake).
 test.describe('Profile details cards', () => {
   test.describe.configure({ mode: 'serial' })
 
@@ -44,6 +47,26 @@ test.describe('Profile details cards', () => {
     await expect(page.getByRole('button', { name: 'Canvia la contrasenya' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Descarrega les meves dades' })).toBeVisible()
     await expect(page.getByRole('button', { name: "Dona't de baixa" })).toBeVisible()
+  })
+
+  test('can update name and save', async ({ editorPage: page }) => {
+    test.slow()
+    await page.goto(PAGES.profileEdit)
+
+    const firstNameInput = page.locator('#first_name')
+    await firstNameInput.clear()
+    await firstNameInput.fill('E2E-Updated')
+
+    await page.locator('button[type="submit"]').click()
+
+    // Goes to "Perfil i compte", where the saved data shows, with a visible confirmation
+    await page.waitForURL('**/profile/details*', { timeout: 10_000 })
+    await expect(page.getByTestId('profile-saved-notice')).toHaveText('Perfil desat. Els canvis ja es veuen aquí.')
+    // The flag is dropped from the URL so a reload does not show it again
+    await expect(page).toHaveURL(/\/profile\/details$/)
+    await expect(
+      page.locator('section').filter({ has: page.getByRole('heading', { name: 'Dades de soci' }) }).getByText('E2E-Updated')
+    ).toBeVisible()
   })
 
   test('links and unlinks a BGG username', async ({ editorPage: page }) => {

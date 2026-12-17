@@ -27,7 +27,9 @@ export default function PageHero({ title, eyebrow, subtitle, children, headingRe
         <h1
           ref={headingRef}
           tabIndex={headingRef ? -1 : undefined}
-          className="animate-page-hero text-4xl font-bold tracking-tight text-balance outline-none sm:text-5xl md:text-6xl lg:text-pretty"
+          // Below 360 px a long one-word title ("Esdeveniments") did not fit at text-4xl with a
+          // wide system font and widened the page; break-words keeps any other word inside.
+          className="animate-page-hero text-3xl font-bold tracking-tight break-words text-balance outline-none min-[360px]:text-4xl sm:text-5xl md:text-6xl lg:text-pretty"
         >
           {title}
         </h1>

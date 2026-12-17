@@ -1,6 +1,9 @@
 import { test, expect } from '../fixtures'
 import { PAGES, TEXT } from '../helpers/constants'
 
+// The save of the form with the editor user lives in profile-details.spec.ts, in the serial
+// group with every other test that writes e2e-editor.
+
 test.describe('Profile edit', () => {
   test('loads profile edit form', async ({ memberPage: page }) => {
     await page.goto(PAGES.profileEdit)
@@ -26,28 +29,6 @@ test.describe('Profile edit', () => {
       page.locator('a[href*="/profile"]').last()
     )
     await expect(cancelLink).toBeVisible()
-  })
-
-  // Uses the dedicated editor user: writing to the shared member would race
-  // with profile tests that read its name in parallel.
-  test('can update name and save', async ({ editorPage: page }) => {
-    test.slow()
-    await page.goto(PAGES.profileEdit)
-
-    const firstNameInput = page.locator('#first_name')
-    await firstNameInput.clear()
-    await firstNameInput.fill('E2E-Updated')
-
-    await page.locator('button[type="submit"]').click()
-
-    // Goes to "Perfil i compte", where the saved data shows, with a visible confirmation
-    await page.waitForURL('**/profile/details*', { timeout: 10_000 })
-    await expect(page.getByTestId('profile-saved-notice')).toHaveText('Perfil desat. Els canvis ja es veuen aquí.')
-    // The flag is dropped from the URL so a reload does not show it again
-    await expect(page).toHaveURL(/\/profile\/details$/)
-    await expect(
-      page.locator('section').filter({ has: page.getByRole('heading', { name: 'Dades de soci' }) }).getByText('E2E-Updated')
-    ).toBeVisible()
   })
 
   // Rejected by the server before any write, so the shared member is safe to use.

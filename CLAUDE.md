@@ -56,7 +56,7 @@ Test structure: `tests/` (Vitest — unit, hooks, components, server, integratio
 
 **E2E users**: `e2e/global-setup.ts` creates three users and saves their sessions under `.auth/`; `e2e/global-teardown.ts` deletes them. Use the matching fixture from `e2e/fixtures.ts`:
 - `memberPage` (`e2e-member`) and `adminPage` (`e2e-admin`) — **read-only**. Many tests assert their data in parallel (`fullyParallel: true`).
-- `editorPage` (`e2e-editor`) — for any test that **writes** profile data. Writing to the shared member caused a flaky race with tests that read it.
+- `editorPage` (`e2e-editor`) — for any test that **writes** profile data. Writing to the shared member caused a flaky race with tests that read it. Every `editorPage` test goes in the serial "Profile details cards" group of `e2e/profile/profile-details.spec.ts`: the edit form saves the whole row (newsletter, gaming usernames), so a save in another file running in parallel undid the other tests' changes. `--repeat-each` runs copies of that group in parallel and races by design; repeat whole runs instead.
 
 Scope text assertions to a region (e.g. the "Dades personals" `section`): the navbar user button also shows the member's first name, so an unscoped `getByText(name)` can match twice.
 

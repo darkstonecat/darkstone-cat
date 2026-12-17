@@ -279,6 +279,9 @@ test.describe('Events page on mobile', () => {
   test('keeps the day strip overflow inside its track on a narrow screen', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 })
     await openEvents(page)
+    // The CI runner renders system-ui as DejaVu Sans, wider than the usual Noto/Roboto:
+    // force it so a too-wide word fails here too, not only in CI.
+    await page.addStyleTag({ content: '* { font-family: "DejaVu Sans", sans-serif !important; }' })
     const track = page.getByRole('region', { name: 'Properes dates' }).getByRole('list', { name: 'Properes dates' })
     await expect(track).toBeVisible()
     // Precondition: the strip scrolls, so some days (and their screen-reader labels) sit off screen.
@@ -286,6 +289,32 @@ test.describe('Events page on mobile', () => {
     expect(trackOverflow).toBeGreaterThan(100)
     // The off-screen days must not widen the page (their absolute sr-only labels used to escape the track).
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-    expect(overflow).toBeLessThanOrEqual(0)
+    expect(overflow, `page wider than the screen: ${await widestElements(page)}`).toBeLessThanOrEqual(0)
   })
 })
+
+/** Non-fixed elements whose content reaches past the right edge of the screen, for the failure message. */
+async function widestElements(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const edge = document.documentElement.clientWidth
+    const hits: string[] = []
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>('main *'))) {
+      const box = el.getBoundingClientRect()
+      const style = getComputedStyle(el)
+      // An element that clips its own content (sr-only labels, scrolling tracks) only reaches its box.
+      const reach = style.overflowX === 'visible' ? box.left + el.scrollWidth : box.right
+      if (style.position === 'fixed' || reach <= edge + 0.5) continue
+      // Content clipped by an ancestor that ends inside the screen does not widen the page.
+      let clipped = false
+      for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) {
+        if (getComputedStyle(up).overflowX !== 'visible' && up.getBoundingClientRect().right <= edge + 0.5) {
+          clipped = true
+          break
+        }
+      }
+      if (clipped) continue
+      hits.push(`<${el.tagName.toLowerCase()}> "${(el.textContent ?? '').trim().slice(0, 30)}" reaches ${Math.round(reach)}px`)
+    }
+    return hits.slice(-3).join('; ') || 'none found'
+  })
+}
