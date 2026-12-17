@@ -1,6 +1,7 @@
 import { type Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { getAlternates, getOgImageUrl, getBreadcrumbJsonLd, getWebPageJsonLd, serializeJsonLd } from "@/lib/seo";
+import { SESSION_TIME_VALUES } from "@/lib/venue";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -18,13 +19,14 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "metadata" });
   const alternates = getAlternates(locale, "/contact");
+  const description = t("contact_description", SESSION_TIME_VALUES);
   return {
     title: t("contact_title"),
-    description: t("contact_description"),
+    description,
     alternates,
     openGraph: {
       title: t("contact_title"),
-      description: t("contact_description"),
+      description,
       url: alternates.canonical,
       images: [{ url: getOgImageUrl(locale), width: 1200, height: 630, alt: t("contact_title") }],
     },
@@ -33,7 +35,7 @@ export async function generateMetadata({
       site: "@darkstonecat",
       creator: "@darkstonecat",
       title: t("contact_title"),
-      description: t("contact_description"),
+      description,
     },
   };
 }
@@ -64,7 +66,7 @@ export default async function ContactPage({
   const breadcrumbJsonLd = getBreadcrumbJsonLd(locale, [
     { name: tNav("contact"), path: "/contact" },
   ]);
-  const webPageJsonLd = getWebPageJsonLd(locale, "/contact", t("contact_title"), t("contact_description"));
+  const webPageJsonLd = getWebPageJsonLd(locale, "/contact", t("contact_title"), t("contact_description", SESSION_TIME_VALUES));
 
   return (
     <main id="main-content" className="relative flex min-h-screen flex-col font-sans selection:bg-stone-300">
