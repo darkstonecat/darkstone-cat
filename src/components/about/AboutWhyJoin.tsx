@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import { Link } from "@/i18n/routing";
+import { useAuthUser } from "@/hooks/useAuthUser";
 
 const POINTS = [
   "why_join_point_1",
@@ -13,6 +14,11 @@ const POINTS = [
 
 export default function AboutWhyJoin() {
   const t = useTranslations("about_page");
+  const tNav = useTranslations("nav");
+  // Static page: the server renders the sign-up button; a signed-in member gets
+  // the link to their area once the session cookie is read.
+  const { user, loading } = useAuthUser();
+  const isMember = !loading && user !== null;
 
   return (
     <section className="bg-stone-custom py-20 text-stone-white-hover">
@@ -66,10 +72,10 @@ export default function AboutWhyJoin() {
           transition={{ duration: 0.5, delay: 0.3 }}
         >
           <Link
-            href="/register"
+            href={isMember ? "/profile" : "/register"}
             className="group inline-flex items-center gap-2 rounded-full bg-brand-orange px-8 py-4 text-lg font-semibold text-white transition-transform duration-200 hover:scale-105 active:scale-[0.97]"
           >
-            {t("why_join_cta")}
+            {isMember ? tNav("my_area_cta") : t("why_join_cta")}
             <span className="inline-block transition-transform duration-200 group-hover:translate-x-1">
               &rarr;
             </span>

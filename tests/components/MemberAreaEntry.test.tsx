@@ -140,4 +140,25 @@ describe('member area entry points', () => {
     render(<AboutCTA />)
     expectRegisterLink(screen.getByRole('link', { name: /cta_primary_button/ }))
   })
+
+  // A signed-in member is already a member: the sign-up buttons send them to their area.
+  const SIGNUP_BUTTONS = [
+    ['home "join us"', () => <JoinUs />, /cta_button/],
+    ['/about "why join"', () => <AboutWhyJoin />, /why_join_cta/],
+    ['/about closing', () => <AboutCTA />, /cta_primary_button/],
+  ] as const
+
+  it.each(SIGNUP_BUTTONS)('the %s button sends a signed-in member to /profile', (_name, ui, signupLabel) => {
+    authState.value = { user: { id: 'u1' }, role: 'member', loading: false }
+    render(ui())
+    const link = screen.getByRole('link', { name: /my_area_cta/ })
+    expect(link.getAttribute('href')).toBe('/profile')
+    expect(screen.queryByRole('link', { name: signupLabel })).toBeNull()
+  })
+
+  it.each(SIGNUP_BUTTONS)('the %s button keeps /register while the session loads', (_name, ui, signupLabel) => {
+    authState.value = { user: null, role: null, loading: true }
+    render(ui())
+    expectRegisterLink(screen.getByRole('link', { name: signupLabel }))
+  })
 })

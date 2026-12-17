@@ -8,9 +8,15 @@ import TextReveal from "@/components/TextReveal";
 
 import SocialLinks from "@/components/home/SocialLinks";
 import { Link } from "@/i18n/routing";
+import { useAuthUser } from "@/hooks/useAuthUser";
 
 export default function JoinUs() {
   const t = useTranslations("join_us");
+  const tNav = useTranslations("nav");
+  // Static page: the server renders the sign-up button; a signed-in member gets
+  // the link to their area once the session cookie is read.
+  const { user, loading } = useAuthUser();
+  const isMember = !loading && user !== null;
 
   return (
     <section
@@ -45,10 +51,10 @@ export default function JoinUs() {
             className="mt-10"
           >
             <Link
-              href="/register"
+              href={isMember ? "/profile" : "/register"}
               className="animate-cta-nudge group inline-flex items-center gap-2 rounded-full bg-brand-orange px-8 py-4 text-lg font-semibold text-white transition-transform duration-200 hover:scale-105 active:scale-[0.97]"
             >
-              {t("cta_button")}
+              {isMember ? tNav("my_area_cta") : t("cta_button")}
               <span className="inline-block transition-transform duration-200 group-hover:translate-x-1">
                 &rarr;
               </span>

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import { Link } from "@/i18n/routing";
+import { useAuthUser } from "@/hooks/useAuthUser";
 import TextReveal from "@/components/TextReveal";
 import DocumentLink from "@/components/documents/DocumentLink";
 
@@ -14,6 +15,11 @@ export default function AboutCTA() {
   const tDocs = useTranslations("documents");
   const tConduct = useTranslations("conduct");
   const tDataProtection = useTranslations("data_protection");
+  const tNav = useTranslations("nav");
+  // Static page: the server renders the sign-up button; a signed-in member gets
+  // the link to their area once the session cookie is read.
+  const { user, loading } = useAuthUser();
+  const isMember = !loading && user !== null;
 
   return (
     <section className="bg-brand-beige py-24 text-stone-custom">
@@ -43,10 +49,10 @@ export default function AboutCTA() {
             transition={{ duration: 0.5, delay: 0.2 }}
           >
             <Link
-              href="/register"
+              href={isMember ? "/profile" : "/register"}
               className="group inline-flex items-center gap-2 rounded-full bg-brand-orange px-8 py-4 text-lg font-semibold text-white transition-transform duration-200 hover:scale-105 active:scale-[0.97]"
             >
-              {t("cta_primary_button")}
+              {isMember ? tNav("my_area_cta") : t("cta_primary_button")}
               <span className="inline-block transition-transform duration-200 group-hover:translate-x-1">
                 &rarr;
               </span>
