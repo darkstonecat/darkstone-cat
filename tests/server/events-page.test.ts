@@ -23,6 +23,7 @@ import EventsHeader from '@/components/events/EventsHeader'
 import HowItWorks from '@/components/events/HowItWorks'
 import { EventsBanners, EventsMain, EventsSidebarCalendar } from '@/components/events/EventsContent'
 import { CalendarSkeleton, TimelineSkeleton } from '@/components/events/EventsSkeletons'
+import { currentYearMonth, formatMonthKey } from '@/lib/events/month-grid'
 
 function findAll(node: ReactNode, match: (el: ReactElement) => boolean, out: ReactElement[] = []): ReactElement[] {
   if (Array.isArray(node)) {
@@ -64,6 +65,11 @@ describe('events page', () => {
       [EventsSidebarCalendar, CalendarSkeleton],
       [EventsMain, TimelineSkeleton],
     ])
+    // The calendar skeleton is the real grid of the current month, built without Ludoya.
+    const calendarBoundary = findAll(page, (el) => el.type === Suspense && (el.props as { fallback: ReactElement | null }).fallback?.type === CalendarSkeleton)[0]
+    const { month } = ((calendarBoundary.props as { fallback: ReactElement }).fallback.props as { month: { monthKey: string; weeks: unknown[] } })
+    expect(month.monthKey).toBe(formatMonthKey(currentYearMonth(new Date())))
+    expect(month.weeks.length).toBeGreaterThanOrEqual(4)
     // All three share the one data promise.
     const data = (boundaries[0][2] as { data: unknown }).data
     expect(data).toBeInstanceOf(Promise)

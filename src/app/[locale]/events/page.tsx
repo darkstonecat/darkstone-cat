@@ -5,6 +5,8 @@ import { getTranslations } from "next-intl/server";
 import { getAlternates, getOgImageUrl, getBreadcrumbJsonLd, getWebPageJsonLd, serializeJsonLd } from "@/lib/seo";
 import { loadEventsPageData } from "@/lib/events/page-data";
 import { agendaNow } from "@/lib/events/clock";
+import { toEventsCalendar } from "@/lib/events/calendar-view";
+import { currentYearMonth } from "@/lib/events/month-grid";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -55,7 +57,10 @@ export default async function EventsPage({
   await connection();
   // Started here, awaited only inside the <Suspense> boundaries below: the header,
   // "Com funciona" and the footer never wait for Ludoya (about 5 s on a cold cache).
-  const data = loadEventsPageData(locale, agendaNow());
+  const now = agendaNow();
+  const data = loadEventsPageData(locale, now);
+  // The calendar skeleton is the real month grid without events: it needs no Ludoya data.
+  const skeletonMonth = toEventsCalendar(currentYearMonth(now), [], now, locale);
   const [tNav, tMeta] = await Promise.all([
     getTranslations({ locale, namespace: "nav" }),
     getTranslations({ locale, namespace: "metadata" }),
@@ -85,7 +90,7 @@ export default async function EventsPage({
       <div className="bg-brand-beige px-4 text-stone-custom sm:px-6">
         <div className="mx-auto flex max-w-[1240px] flex-col gap-10 pt-9 pb-[72px] lg:flex-row lg:items-start">
           <aside className="order-last flex shrink-0 flex-col gap-3.5 lg:sticky lg:top-24 lg:order-first lg:w-[330px]">
-            <Suspense fallback={<CalendarSkeleton />}>
+            <Suspense fallback={<CalendarSkeleton month={skeletonMonth} />}>
               <EventsSidebarCalendar data={data} />
             </Suspense>
             <HowItWorks />
