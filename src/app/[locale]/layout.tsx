@@ -36,7 +36,6 @@ export async function generateMetadata({
       default: t("home_title"),
       template: `%s | Darkstone Catalunya`,
     },
-    icons: [{ rel: "icon", url: "/favicon.ico" }],
     metadataBase: new URL("https://www.darkstone.cat"),
     openGraph: {
       siteName: "Darkstone Catalunya",
