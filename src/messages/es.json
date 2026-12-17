@@ -157,7 +157,7 @@
     "stat_members_value": "150+",
     "stat_members_label": "Socios",
     "stat_games_label": "Juegos en la ludoteca",
-    "stat_games_fallback": "76+",
+    "stat_games_fallback": "100+",
     "stat_founded_value": "14.09.2024",
     "stat_founded_label": "Fecha de fundación",
 
@@ -780,7 +780,7 @@
     "login_magic_sent_back": "Usar otro correo",
     "login_magic_error": "El enlace de acceso no es válido o ha caducado. Pide uno nuevo.",
     "login_cta_title": "¿Aún no eres socio?",
-    "login_cta_text": "Es gratis. Date de alta en dos minutos y ven cualquier viernes o sábado al Centro Cívico Ca N'Aurell.",
+    "login_cta_text": "Es gratis. Date de alta en dos minutos y ven cualquier viernes o sábado al Centre Cívic Ca N'Aurell.",
     "login_cta_card": "Carnet digital con tu número de socio",
     "login_cta_agenda": "La agenda de sesiones de Ludoya, de un vistazo",
     "login_cta_button": "Hazte socio",

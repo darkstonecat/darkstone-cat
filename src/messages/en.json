@@ -157,7 +157,7 @@
     "stat_members_value": "150+",
     "stat_members_label": "Members",
     "stat_games_label": "Games in our library",
-    "stat_games_fallback": "76+",
+    "stat_games_fallback": "100+",
     "stat_founded_value": "14.09.2024",
     "stat_founded_label": "Founded",
 
@@ -780,7 +780,7 @@
     "login_magic_sent_back": "Use a different email",
     "login_magic_error": "The sign-in link is not valid or has expired. Request a new one.",
     "login_cta_title": "Not a member yet?",
-    "login_cta_text": "It is free. Sign up in two minutes and come any Friday or Saturday to the Ca N'Aurell Civic Centre.",
+    "login_cta_text": "It is free. Sign up in two minutes and come any Friday or Saturday to Centre Cívic Ca N'Aurell.",
     "login_cta_card": "Digital card with your member number",
     "login_cta_agenda": "The Ludoya session agenda at a glance",
     "login_cta_button": "Become a member",
