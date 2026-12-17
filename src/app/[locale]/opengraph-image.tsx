@@ -1,38 +1,48 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import ca from "@/messages/ca.json";
+import es from "@/messages/es.json";
+import en from "@/messages/en.json";
 
-const OG_STRINGS: Record<string, { alt: string; subtitle: string; friday: string; saturday: string }> = {
-  ca: {
-    alt: "Darkstone Catalunya — Jocs de taula i rol a Terrassa",
-    subtitle: "Associacio de jocs de taula i rol · Terrassa",
-    friday: "Divendres 16–20:30h",
-    saturday: "Dissabtes 10–13:30h",
-  },
-  es: {
-    alt: "Darkstone Catalunya — Juegos de mesa y rol en Terrassa",
-    subtitle: "Asociacion de juegos de mesa y rol · Terrassa",
-    friday: "Viernes 16–20:30h",
-    saturday: "Sabados 10–13:30h",
-  },
-  en: {
-    alt: "Darkstone Catalunya — Board games & RPG in Terrassa",
-    subtitle: "Board games & RPG association · Terrassa",
-    friday: "Fridays 4–8:30 PM",
-    saturday: "Saturdays 10 AM–1:30 PM",
-  },
+// Share image (WhatsApp, Telegram, social networks, search results): the home hero
+// on its beige background. Every asset is read from disk at build time; fetching
+// the logo from the live site left the production image without it.
+
+const HERO = { ca: ca.hero, es: es.hero, en: en.hero } as const;
+type OgLocale = keyof typeof HERO;
+
+const ALT: Record<OgLocale, string> = {
+  ca: "Darkstone Catalunya — Jocs de taula i rol a Terrassa",
+  es: "Darkstone Catalunya — Juegos de mesa y rol en Terrassa",
+  en: "Darkstone Catalunya — Board games & RPG in Terrassa",
 };
+
+const BEIGE = "#EEE8DC";
+const STONE = "#1C1917";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+function toLocale(locale: string): OgLocale {
+  return locale in HERO ? (locale as OgLocale) : "ca";
+}
+
+const assets = (file: string) => readFile(join(process.cwd(), "src/assets/og", file));
+
 export async function generateImageMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const strings = OG_STRINGS[locale] ?? OG_STRINGS.ca;
-  return [{ id: "og", alt: strings.alt, size, contentType }];
+  return [{ id: "og", alt: ALT[toLocale(locale)], size, contentType }];
 }
 
 export default async function OgImage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const strings = OG_STRINGS[locale] ?? OG_STRINGS.ca;
+  const hero = HERO[toLocale(locale)];
+  const [logo, black, light] = await Promise.all([
+    assets("logo.png"),
+    assets("Geist-Black.ttf"),
+    assets("Geist-Light.ttf"),
+  ]);
 
   return new ImageResponse(
     (
@@ -44,89 +54,29 @@ export default async function OgImage({ params }: { params: Promise<{ locale: st
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#1C1917",
-          fontFamily: "system-ui, sans-serif",
+          backgroundColor: BEIGE,
+          color: STONE,
+          fontFamily: "Geist",
+          textAlign: "center",
+          padding: "0 80px",
         }}
       >
-        {/* Top accent bar */}
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 6,
-            background: "linear-gradient(to right, #A61A1A, #C05600)",
-          }}
-        />
-
-        {/* Logo */}
-        <img
-          src="https://www.darkstone.cat/images/darkstone_logo_768px.webp"
-          alt=""
-          width={180}
-          height={180}
-          style={{ marginBottom: 32 }}
-        />
-
-        {/* Title */}
-        <div
-          style={{
-            fontSize: 52,
-            fontWeight: 700,
-            color: "#EEE8DC",
-            letterSpacing: "-0.02em",
-          }}
-        >
+        <img src={`data:image/png;base64,${logo.toString("base64")}`} alt="" width={250} height={250} />
+        <div style={{ marginTop: 20, fontSize: 76, fontWeight: 900, letterSpacing: "-0.03em", lineHeight: 1 }}>
           Darkstone Catalunya
         </div>
-
-        {/* Subtitle */}
-        <div
-          style={{
-            fontSize: 26,
-            color: "#D6D3D1",
-            marginTop: 16,
-          }}
-        >
-          {strings.subtitle}
-        </div>
-
-        {/* Schedule badge */}
-        <div
-          style={{
-            display: "flex",
-            gap: 24,
-            marginTop: 40,
-            fontSize: 18,
-            color: "#D6D3D1",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              padding: "8px 20px",
-              borderRadius: 8,
-              border: "1px solid #C05600",
-            }}
-          >
-            {strings.friday}
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              padding: "8px 20px",
-              borderRadius: 8,
-              border: "1px solid #C05600",
-            }}
-          >
-            {strings.saturday}
-          </div>
+        <div style={{ marginTop: 22, fontSize: 36, fontWeight: 300, opacity: 0.65 }}>{hero.tagline}</div>
+        <div style={{ marginTop: 18, maxWidth: 900, fontSize: 24, fontWeight: 300, lineHeight: 1.35, opacity: 0.65 }}>
+          {hero.description}
         </div>
       </div>
     ),
-    { ...size }
+    {
+      ...size,
+      fonts: [
+        { name: "Geist", data: black, style: "normal", weight: 900 },
+        { name: "Geist", data: light, style: "normal", weight: 300 },
+      ],
+    }
   );
 }

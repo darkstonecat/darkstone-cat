@@ -295,7 +295,7 @@ Ludoya **public v1 API** (`https://api.ludoya.com/public/v1`, header `X-Api-Key`
 - `src/lib/seo.ts` — `getLocalizedUrl()` / `getAlternates()` build canonical + hreflang URLs. The root is always `https://www.darkstone.cat/` (with trailing slash)
 - `src/app/[locale]/[...rest]/page.tsx` — Catch-all that calls `notFound()` so unknown paths render the custom `not-found.tsx` instead of the Next.js default 404
 - `next.config.ts` `redirects()` — Permanent (308) redirects: `/events/images` → `/admin/tools/event-images`, and `/ca/*` → `/*` (next-intl's middleware only does a temporary 307). **When renaming a route, add a permanent redirect from the old path here.**
-- `src/app/[locale]/opengraph-image.tsx` — Dynamic OG image (1200×630)
+- `src/app/[locale]/opengraph-image.tsx` — Share image (1200×630) used by every page: the home hero (logo, title, `hero.tagline`, `hero.description`) on the beige background, per locale. Its assets live in `src/assets/og/` (logo PNG, Geist Black/Light TTF) and are read from disk: never fetch them from the site (the self-fetched WebP logo was missing in production). `tests/lib/opengraph-image.test.ts` renders it with `fetch` blocked. WhatsApp and Facebook cache previews for days: re-scrape with the Facebook Sharing Debugger after a change
 - Layout: JSON-LD Organization + WebSite + Place, OpenGraph + Twitter metadata. The two weekly open sessions (recurring `Event` with `eventSchedule`, `src/lib/recurring-events-json-ld.ts`) are emitted on the home page only: event markup on every page made Search Console detect "Events" on `/faq`, `/contact`… Each `startDate` is the first matching weekday on or after the founding date
 - Metadata base: `https://www.darkstone.cat`
 #### Checklist: Adding a new page
