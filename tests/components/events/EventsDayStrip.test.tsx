@@ -66,6 +66,18 @@ describe('EventsDayStrip', () => {
     expect(screen.getByRole('link', { name: /Divendres 13/ }).className).toContain('bg-stone-custom')
   })
 
+  it('reserves the position dots row from the first render', async () => {
+    // Server HTML has no measure yet: adding the row later moved the timeline down 16 px.
+    const { renderToString } = await import('react-dom/server')
+    const html = renderToString(<EventsDayStrip strip={strip} calendar={calendar} loadedIds={['fri', 'egara']} />)
+    expect(html).toContain('data-strip-dots')
+  })
+
+  it('reserves no dots row when there are no days', () => {
+    const { container } = render(<EventsDayStrip strip={[]} calendar={calendar} loadedIds={[]} />)
+    expect(container.querySelector('[data-strip-dots]')).toBeNull()
+  })
+
   it('expands and collapses the month grid', () => {
     renderStrip()
     const toggle = screen.getByRole('button', { name: /events.strip.show_month/ })

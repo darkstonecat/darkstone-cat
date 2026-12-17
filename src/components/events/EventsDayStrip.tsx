@@ -88,7 +88,7 @@ export default function EventsDayStrip({
   }, [measure]);
 
   return (
-    <section aria-labelledby={titleId} className={cn("flex flex-col gap-2", className)}>
+    <section aria-labelledby={titleId} data-day-strip className={cn("flex flex-col gap-2", className)}>
       <div className="flex items-center justify-between px-1">
         <h2 id={titleId} className="text-[13px] font-bold text-stone-600">
           {t("title")}
@@ -142,9 +142,11 @@ export default function EventsDayStrip({
           </span>
         </div>
       )}
-      {position.dots > 1 && (
-        <div aria-hidden="true" className="flex justify-center gap-1.5 pt-0.5">
-          {Array.from({ length: position.dots }, (_, i) => (
+      {/* The row is reserved from the server render: the dots are only known after the
+          first measure, and adding the row then pushed the timeline down by 16 px. */}
+      {strip.length > 0 && (
+        <div aria-hidden="true" data-strip-dots className="flex h-2 justify-center gap-1.5 pt-0.5">
+          {position.dots > 1 && Array.from({ length: position.dots }, (_, i) => (
             <span
               key={i}
               className={cn(
