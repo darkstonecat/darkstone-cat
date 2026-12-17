@@ -11,8 +11,11 @@ export interface TimelineEvent {
   image: string;
   /** The poster's own size in px: the card shows it whole, scaled down to a maximum box. */
   imageSize: { width: number; height: number };
-  /** Opened in a new tab: the Instagram post about the event, plus its own website if it has one. */
-  links: { instagram: string; web?: string };
+  /**
+   * Opened in a new tab: the Instagram post about the event, plus its own website if it has one,
+   * plus a press article about it if there is one.
+   */
+  links: { instagram: string; web?: string; press?: string };
 }
 
 const EGARA_JUGA_URL = "https://www.egarajuga.cat/";
@@ -181,6 +184,9 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
     type: "secondary",
     image: "/images/timeline/2026-12-19-ugly-sweater-party.webp",
     imageSize: { width: 454, height: 640 },
-    links: { instagram: "https://www.instagram.com/p/Dgwe3wLoGx6/" },
+    links: {
+      instagram: "https://www.instagram.com/p/Dgwe3wLoGx6/",
+      press: "https://canalterrassa.cat/lletjos-i-nadalencs-els-jerseis-amb-festa-propia-a-terrassa/",
+    },
   },
 ];

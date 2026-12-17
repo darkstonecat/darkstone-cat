@@ -372,6 +372,9 @@ export default function AboutTimeline() {
                           {event.links.web && (
                             <OutsideLink href={event.links.web} label={t("timeline_web")} eventName={name} newTab={t("timeline_new_tab")} />
                           )}
+                          {event.links.press && (
+                            <OutsideLink href={event.links.press} label={t("timeline_press")} eventName={name} newTab={t("timeline_new_tab")} />
+                          )}
                         </div>
                       </div>
                     </div>

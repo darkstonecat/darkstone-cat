@@ -46,6 +46,8 @@ import AboutTimeline from '@/components/about/AboutTimeline'
 import { TIMELINE_EVENTS } from '@/data/timeline-events'
 
 const EGARA_URL = 'https://www.egarajuga.cat/'
+const CANAL_TERRASSA_UGLY_SWEATER_URL =
+  'https://canalterrassa.cat/lletjos-i-nadalencs-els-jerseis-amb-festa-propia-a-terrassa/'
 
 /** Width and height of a WebP file, read from its header (VP8X, VP8 or VP8L chunk). */
 function webpSize(file: string): { width: number; height: number } {
@@ -106,11 +108,19 @@ describe('AboutTimeline data', () => {
     expect(withWeb.every((event) => event.links.web === EGARA_URL)).toBe(true)
   })
 
+  it('links the 2026 Ugly Sweater Party to its Canal Terrassa article', () => {
+    const withPress = TIMELINE_EVENTS.filter((event) => event.links.press)
+    expect(withPress.map((event) => [event.date, event.links.press])).toEqual([
+      ['2026-12-19', CANAL_TERRASSA_UGLY_SWEATER_URL],
+    ])
+  })
+
   it('has the poster alt text and link labels in every locale', () => {
     for (const messages of [ca, es, en]) {
       const page = messages.about_page as Record<string, string>
       expect(page.timeline_poster_alt).toContain('{name}')
       expect(page.timeline_web).toBeTruthy()
+      expect(page.timeline_press).toBeTruthy()
       expect(page.timeline_new_tab).toBeTruthy()
     }
   })
@@ -149,6 +159,16 @@ describe('AboutTimeline', () => {
       expect(link).toHaveAttribute('rel', 'noopener noreferrer')
       expect(link).toHaveTextContent('timeline_web')
     }
+  })
+
+  it('adds a press button, named after the event, to entries with an article', () => {
+    render(<AboutTimeline />)
+    const pressLinks = screen.getAllByRole('link').filter((a) => a.getAttribute('href') === CANAL_TERRASSA_UGLY_SWEATER_URL)
+    expect(pressLinks).toHaveLength(1)
+    expect(pressLinks[0]).toHaveAttribute('target', '_blank')
+    expect(pressLinks[0]).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(pressLinks[0]).toHaveTextContent('timeline_press')
+    expect(pressLinks[0]).toHaveTextContent('timeline_name_16')
   })
 
   it('draws the big background years without text nodes (decorative, no contrast check)', () => {
